@@ -1,6 +1,7 @@
 import assert from 'node:assert';
+import type { Brand } from './brand.ts';
 
-type Age = number;
+type Age = number & Brand<'Age'>;
 
 type Generation = 'JUNIOR' | 'MIDDLE' | 'SENIOR';
 
@@ -29,8 +30,9 @@ const assertAge = (age: Age): void => {
 };
 
 const valueOf = (value: number): Age => {
-  assertAge(value);
-  return value;
+  const v = value as Age;
+  assertAge(v);
+  return v;
 }
 
 
@@ -38,4 +40,7 @@ const valueOf = (value: number): Age => {
 const Age = {
   equals,
   judgeGeneration,
+  valueOf,
 } as const;
+
+export { Age };
