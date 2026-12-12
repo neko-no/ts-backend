@@ -75,7 +75,7 @@ const postpone =
   (period: Period): Period => {
     const {start, end} = period;
     return valueOf(
-      R.pipe(start, addDays(delayDays), addHours(delayHours))
+      R.pipe(start, addDays(delayDays), addHours(delayHours)),
       R.pipe(end, addDays(delayDays), addHours(delayHours))
     );
   };
