@@ -2,10 +2,10 @@
 
 読了範囲: 4.1 〜 4.4（第4章すべて）
 対応コード:
-- `code/result-map-demo.ts`（4.2.1 `map`）
-- `code/result-through-demo.ts`（4.2.5 `andThrough` / `andTee`）
-- `code/result-combine-demo.ts`（4.4.1 `Result.combine`。配列とタプル）
-- `code/something-error.ts`（書籍のコード片に出てくる `SomethingError`。上のコードから使う）
+- `code/archive/result-map-demo.ts`（4.2.1 `map`）
+- `code/archive/result-through-demo.ts`（4.2.5 `andThrough` / `andTee`）
+- `code/archive/result-combine-demo.ts`（4.4.1 `Result.combine`。配列とタプル）
+- `code/archive/something-error.ts`（書籍のコード片に出てくる `SomethingError`。上のコードから使う）
 - 確認コードが無い範囲: 4.1、4.2.2〜4.2.4、4.2.6、4.3、4.4.2、`ResultAsync` を使う例（4.2.2〜4.2.4、4.2.6 は図あり）
 
 ## この章で理解すること
@@ -140,8 +140,8 @@
 
 ### コードで確認したこと
 
-- `code/result-map-demo.ts`: `map` が `Ok` のときだけ関数を適用し、`Err` では呼ばれない。元の `Result` は変わらない
-- `code/result-through-demo.ts`: `andThrough` と `andTee`
+- `code/archive/result-map-demo.ts`: `map` が `Ok` のときだけ関数を適用し、`Err` では呼ばれない。元の `Result` は変わらない
+- `code/archive/result-through-demo.ts`: `andThrough` と `andTee`
   - `Ok` で検証が成功 → 元の成功値のまま
   - `Err` → 検証関数は呼ばれない（`andTee` のログも出ない）
   - `Ok` で名前が空 → `andThrough` はその `Err` が結果になる。`andTee` は元の `Ok` のまま

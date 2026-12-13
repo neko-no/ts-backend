@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import type { Brand } from './brand.ts';
+import type { Brand } from '../brand.ts';
 
 type EmployeeNumber = number & Brand<'EmployeeNumber'>;
 

@@ -2,10 +2,10 @@
 
 読了範囲: 3.1 〜 3.4.3（3.4.4 以降は未読）
 対応コード:
-- `code/rational.ts`、`code/rational-demo.ts`（3.3 の関数版 Rational）
-- `code/result.ts`（3.4.1 Result の型と Ok / Err）
-- `code/application-error.ts`、`code/number-of-members-error.ts`、`code/indivisible-bill-error.ts`（3.4.2 エラー値）
-- `code/split-bill.ts`（3.4.3 利用例）
+- `code/archive/rational.ts`、`code/archive/rational-demo.ts`（3.3 の関数版 Rational）
+- `code/archive/result.ts`（3.4.1 Result の型と Ok / Err）
+- `code/application-error.ts`、`code/archive/number-of-members-error.ts`、`code/archive/indivisible-bill-error.ts`（3.4.2 エラー値）
+- `code/archive/split-bill.ts`（3.4.3 利用例）
 
 
 

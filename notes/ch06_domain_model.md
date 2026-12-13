@@ -3,10 +3,10 @@
 ## 読了範囲: 6.1 〜 6.2.4（第6章すべて）
 
 対応コード:
-- `code/name.ts`、`code/telephone.ts`（6.2.1 複数属性の値オブジェクト）
-- `code/brand.ts`、`code/age.ts`、`code/period-brand.ts`（6.2.2 ブランド型 `Brand` とドメインプリミティブ）
-- `code/employee.ts`、`code/employee-number.ts`、`code/employee-id.ts`（6.2.3 エンティティと識別子）
-- `code/order.ts`、`code/stock.ts`、`code/stock-reservation-error.ts`、`code/reserve-stock.ts`（6.2.4 ドメインサービス。エラー値の土台は第3章の `code/application-error.ts`）
+- `code/archive/name.ts`、`code/archive/telephone.ts`（6.2.1 複数属性の値オブジェクト）
+- `code/brand.ts`、`code/archive/age.ts`、`code/archive/period-brand.ts`（6.2.2 ブランド型 `Brand` とドメインプリミティブ）
+- `code/archive/employee.ts`、`code/archive/employee-number.ts`、`code/archive/employee-id.ts`（6.2.3 エンティティと識別子）
+- `code/archive/order.ts`、`code/archive/stock.ts`、`code/archive/stock-reservation-error.ts`、`code/archive/reserve-stock.ts`（6.2.4 ドメインサービス。エラー値の土台は第3章の `code/application-error.ts`）
 - 確認コードが無い範囲: 6.1（概念の説明）、`Employee` オブジェクトの `export`、`Order` / `Stock` の振る舞いと不変条件（書籍も省略）
 
 
