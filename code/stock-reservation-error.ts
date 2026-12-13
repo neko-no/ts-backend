@@ -29,3 +29,5 @@ const StockReservationError = {
   kind,
   create,
 } as const;
+
+export { StockReservationError };
