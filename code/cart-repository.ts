@@ -10,5 +10,10 @@ interface CartRepository {
   deleteById: (aggregateId: CustomerId) => ResultAsync<void, never>;
 };
 
+interface FindCartById { (aggregateId: CustomerId): ResultAsync<Cart, CartNotFoundError>; }
 
- export type { CartRepository };
+interface StoreCart { (cart: Cart): ResultAsync<void, never>; }
+
+interface DeleteCartById { (aggregateId: CustomerId): ResultAsync<void, never>; }
+
+ export type { CartRepository, FindCartById, StoreCart, DeleteCartById };

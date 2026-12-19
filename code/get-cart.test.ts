@@ -1,0 +1,38 @@
+import { errAsync, okAsync } from 'neverthrow';
+import { describe, expect, it } from 'vitest';
+
+import { Cart } from './cart.ts';
+import { CartNotFoundError } from './cart-not-found-error.ts';
+import { CustomerId } from './customer-id.ts';
+import { GetCart } from './get-cart.ts';
+import { Price } from './price.ts';
+import { ProductId } from './product-id.ts';
+import { Quantity } from './quantity.ts';
+
+describe('GetCart', () => {
+  it('カートが存在する場合は、そのカートを取得できる', async () => {
+    const customerId = CustomerId.generate();
+    const cartItems = [
+      {
+        productId: ProductId.generate(),
+        quantity: Quantity.valueOf(1),
+        price: Price.valueOf(1_000),
+      },
+    ];
+
+    const cart = Cart.create(customerId, cartItems);
+    const findCartById = () => okAsync(cart);
+    const getCart = GetCart.create(findCartById);
+    
+    const result = await getCart(customerId);
+    expect(result).toStrictEqual(cart);
+  });
+
+  it('カートが存在しない場合は、空のカートを返す', async () => {
+    const customerId = CustomerId.generate();
+    const findCartById = () => errAsync(CartNotFoundError.create(customerId));
+    const getCart = GetCart.create(findCartById);
+    const result = await getCart(customerId);
+    expect(result).toStrictEqual(Cart.init(customerId));
+  })
+})
