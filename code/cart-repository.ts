@@ -1,19 +1,11 @@
-import type { ResultAsync } from 'neverthrow';
-
 import type { Cart } from './cart.ts';
 import type { CartNotFoundError } from './cart-not-found-error.ts';
-import type { CustomerId } from './customer-id.ts';
+import type { DeleteById, FindById, Store } from './repository.ts';
 
-interface CartRepository {
-  findById: (aggregateId: CustomerId) => ResultAsync<Cart, CartNotFoundError>;
-  store: (cart: Cart) => ResultAsync<void, never>;
-  deleteById: (aggregateId: CustomerId) => ResultAsync<void, never>;
-};
+type FindCartById = FindById<Cart, CartNotFoundError>;
 
-interface FindCartById { (aggregateId: CustomerId): ResultAsync<Cart, CartNotFoundError>; }
+type StoreCart = Store<Cart>;
 
-interface StoreCart { (cart: Cart): ResultAsync<void, never>; }
+type DeleteCartById = DeleteById<Cart>
 
-interface DeleteCartById { (aggregateId: CustomerId): ResultAsync<void, never>; }
-
- export type { CartRepository, FindCartById, StoreCart, DeleteCartById };
+ export type { FindCartById, StoreCart, DeleteCartById };
