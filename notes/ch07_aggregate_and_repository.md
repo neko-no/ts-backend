@@ -1,11 +1,15 @@
 集約とリポジトリ
 
-## 読了範囲: （未記入）
+## 読了範囲: 7.1 〜 7.4.2（第7章すべて）
 
 対応コード:
 
-- （未記入）
-- 確認コードが無い範囲: （未記入）
+- `code/customer-id.ts`、`code/product-id.ts`、`code/quantity.ts`、`code/price.ts`、`code/cart-item.ts`（7.3.1 集約の構成要素）
+- `code/aggregate.ts`、`code/cart.ts`、`code/cart-item-not-found-error.ts`（7.3.2 集約ルートの実装。土台は第6章の `code/brand.ts` と第3章の `code/application-error.ts`）
+- `code/cart-repository.ts`、`code/cart-not-found-error.ts`（7.4 リポジトリのインターフェース。7.4.2 で関数ごとの型に分割し、汎用インターフェースを適用）
+- `code/in-memory-cart-repository.ts`（7.4.1 インメモリリポジトリ。7.4.2 で関数スタイルに置き換え）
+- `code/get-cart.ts`、`code/get-cart.test.ts`、`code/in-memory-cart-repository.test.ts`、`code/repository.ts`（7.4.2 インターフェース分離と汎用インターフェース）
+- 確認コードが無い範囲: 7.1、7.2（概念の説明）
 
 
 
