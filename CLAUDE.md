@@ -52,12 +52,15 @@ git diff --name-only main...HEAD -- code > "reviews/raw/$RUN_ID/target_code.txt"
 ```
 
 ### Step 3: 外部CLIの非対話・読み取り専用実行
-リポジトリ直下で、Bashツールの1回の呼び出しとして次を実行する（2つを並列起動し、両方の終了を待つ）。
+リポジトリ直下で、Bashツールの1回の呼び出しとして次を実行する（2つを並列起動し、両方の終了を待つ）。agy の制限時間（`--print-timeout 10m`）は、Bashツールの前面実行の上限（10分）と同じ長さなので、前面で実行すると、agy が制限時間まで動いたときに呼び出しごと打ち切られるおそれがある。そのため、バックグラウンド実行（`run_in_background`）で起動し、終了の通知を待つ。
 
 - 子エージェントには AGENTS.md の保存先規定（`reviews/raw/` への書き出し）が見えるが、保存は司令塔（Claude）がリダイレクトで行う。そのため、プロンプトで「標準出力のみに出力し、ファイルは作らない」と明示する。
 - Codex の出力はテキスト（Markdown）なので `.md`、agy の出力は JSON なので `.json` で保存する（`--json` は付けない）。
 - agy はヘッドレスで許可を確認できず、リポジトリ外のファイルの `read_file` を自動拒否し、コマンド実行（`curl` など）も拒否するため Web を取得できない。書籍と外部資料はリポジトリ外にあるため、`--add-dir` で作業領域に追加する（`--dangerously-skip-permissions` は使わない）。Codex は `--sandbox read-only` のままリポジトリ外を読めるが、Web 検索も使えてしまう。3者を同じ条件にするため、プロンプトで「Web は使わず、渡したローカルのファイルだけを読む」と指示する。
-- agy は、コマンドが拒否されると、そのターンで止まり、レビュー本文のない応答（`status` は `SUCCESS`、`denied_actions` あり）を返すことがある。`AGENTS.md` に git を使う記述があると、レビュアーが確認しようとして起こる（run_id `20261101-1448` で発生）。git による確認は司令塔の手順なので、プロンプトで「済ませている。コマンドは使わない」と伝える。
+- agy は、コマンドが拒否されると、そのターンで止まり、レビュー本文のない応答（`status` は `SUCCESS`、`denied_actions` あり）を返すことがある。`AGENTS.md` に git を使う記述があると、レビュアーが確認しようとして起こる（run_id `20261101-1448` で発生）。git による確認は司令塔の手順なので、プロンプトで「済ませている。git は使わない」と伝える。
+- 一方、Codex はファイルを読むときもシェルのコマンド（`cat`、`sed` など）を使う。プロンプトで「コマンドは使わず、ファイルの読み取りだけで」と指示すると、ファイルを読むこと自体が禁止されたと解釈し、1つも読まずに「レビュー実施不能」と返す（run_id `20261219-1357` で発生。終了コードは 0 で出力も非空のため、終了コードと非空の確認だけでは検出できない）。- 逆に、agy に「読み取り専用のコマンドは使ってよい」と伝えると、コマンドを実行しようとして拒否され、レビュー本文のない応答を返す（run_id `20261220-0038` で発生）。Codex と agy は、ファイルを読む手段の前提が逆なので、1つのプロンプトでは両方を満たせない。そのため、プロンプトは共通部分（`PROMPT_BASE`）と、レビュアーごとの「注意」（`NOTE_CODEX` / `NOTE_AGY`）に分ける。
+  - Codex：git とファイルを変更するコマンドは禁止。ファイルを読むための読み取り専用のコマンドは使ってよい。
+  - agy：コマンドは一切使わない。ファイルを読む機能（`read_file` など）だけで読む。
 
 ```bash
 RAW="reviews/raw/$RUN_ID"
@@ -75,7 +78,7 @@ BOOK="<書籍の絶対パス>"
 TSDOCS="<TypeScript 公式ドキュメントのクローンの絶対パス>"      # 本文は $TSDOCS/packages/documentation/copy/en
 SURVIVAL="<サバイバルTypeScriptのクローンの絶対パス>"            # 本文は $SURVIVAL/docs
 
-PROMPT="$(cat AGENTS.md)
+PROMPT_BASE="$(cat AGENTS.md)
 
 対象: notes/chXX.md と、Step 1 で特定した対応コード（$RAW/target_code.txt に一覧がある。code/ 配下）
 書籍の場所: $BOOK
@@ -84,24 +87,30 @@ PROMPT="$(cat AGENTS.md)
 - TypeScript 公式ドキュメント: $TSDOCS/packages/documentation/copy/en
 - サバイバルTypeScript: $SURVIVAL/docs
 指示: 上記の規約に従って対象をレビューし、結果を標準出力のみに出力すること。ファイルの作成・変更は一切行わないこと（保存は呼び出し側が行う）。
-注意: 未コミットの確認と、対応コードの特定は、呼び出し側が済ませている（未コミットの変更なし。対応コードは上記の一覧）。コマンドは実行できない環境があるため、git などのコマンドは使わず、ファイルの読み取りだけでレビューすること。"
+注意: 未コミットの確認と、対応コードの特定は、呼び出し側が済ませている（未コミットの変更なし。対応コードは上記の一覧）。git は使わないこと。ファイルの読み取りはレビューに必要なので、必ず行うこと。対象のファイルを1つも読めなかった場合は、その理由（エラーの内容）を書いて報告すること。"
+
+# レビュアーごとの「注意」（ファイルを読む手段の前提が逆なので分ける）
+NOTE_CODEX="ファイルは、読み取り専用のコマンド（cat、sed、rg、ls など）で読んでよい。ファイルを作成・変更するコマンドは使わないこと。"
+NOTE_AGY="コマンドは一切実行しないこと（この環境では拒否され、そこで止まる）。ファイルは、ファイルを読む機能（read_file など）だけで読むこと。"
 
 # Codex CLI
 codex --ask-for-approval never exec \
   --sandbox read-only \
-  "$PROMPT" \
+  "$PROMPT_BASE
+$NOTE_CODEX" \
   < /dev/null > "$RAW/codex_raw.md" 2> "$RAW/codex.err" &
 PID_CODEX=$!
 
 # Antigravity CLI (agy)
 export AGY_CLI_DISABLE_AUTO_UPDATE=true
-agy -p "$PROMPT" \
+agy -p "$PROMPT_BASE
+$NOTE_AGY" \
   --mode plan \
   --add-dir "$BOOK" \
   --add-dir "$TSDOCS" \
   --add-dir "$SURVIVAL" \
   --output-format json \
-  --print-timeout 5m \
+  --print-timeout 10m \
   < /dev/null > "$RAW/agy_raw.json" 2> "$RAW/agy.err" &
 PID_AGY=$!
 
@@ -122,7 +131,14 @@ snapshot > "$RAW/audit_after.txt"
   ```bash
   python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d["status"]=="SUCCESS" and d["response"].strip() and not d.get("denied_actions") else 1)' "$RAW/agy_raw.json"
   ```
+
+  上の3点を満たしても、`finished_reason` が `print_timeout` の場合は、`--print-timeout` の制限時間で打ち切られた**部分的な出力**として扱う（`agy.err` にも、途中の出力を返した旨が出る）。統合はしてよいが、統合レポートに「部分的な出力」と明記し、欠けている観点（例: Top 3 Questions）を書く（run_id `20261220-1438` で発生。そのときの制限時間は 5 分）。
+
+  ```bash
+  python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("finished_reason"); print("finished_reason:", r); sys.exit(1 if r=="print_timeout" else 0)' "$RAW/agy_raw.json"
+  ```
 - `diff "$RAW/audit_before.txt" "$RAW/audit_after.txt"` で、`notes/` や `code/` が実行前後で変化していないことを検証する（`git status` だけでは、未追跡ファイルや、すでに変更済みのファイルへの追加変更を検知できないため）。差分があれば、統合を中止して人間に報告する。
+- 両レビュアーとも、出力の中身を開いて、実際にレビューした内容（対象のファイルに基づく指摘）があることを確認する。終了コードが 0 で非空でも、「レビュー実施不能」「読めない」などと返しただけの出力は、失敗として扱う（run_id `20261219-1357` の Codex）。
 - 失敗したレビュアーは、統合レポートに「失敗」と明記する（失敗時の詳細な扱いは、運用しながら更新する）。
 
 ### Step 5: 決定論的検証 & 証拠スコアリング
