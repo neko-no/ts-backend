@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import { addDays, addHours, isAfter, isBefore, isEqual } from 'date-fns/fp';
 import * as R from 'remeda';
 
-import type { Brand } from './brand.ts';
+import type { Brand } from '../brand.ts';
 
 
 interface Period extends Brand<'Period'> {

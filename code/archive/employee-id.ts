@@ -2,7 +2,7 @@ import assert from 'node:assert';
 
 import { isValid, ulid } from 'ulidx';
 
-import type { Brand } from './brand.ts';
+import type { Brand } from '../brand.ts';
 
 type EmployeeId = string & Brand<'EmployeeId'>;
 
