@@ -41,4 +41,8 @@ const generate =
     payload
   }
 }
+const DomainEvent = {
+  generate,
+} as const;
+
 export { DomainEvent };
