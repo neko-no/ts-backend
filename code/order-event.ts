@@ -4,7 +4,6 @@ import type { DomainEvent } from './domain-event.ts';
 import type { Order } from './order.ts';
 import type { OrderId } from './order-id.ts';
 
-// 8.4.3 ドメインサービス経由での生成: OrderEvent
 const OrderRequested = {
   eventName: 'OrderRequested' as const,
 } as const;
