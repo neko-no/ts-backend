@@ -15,28 +15,43 @@ const createCart = (customerId: CustomerId): Cart =>
 
 
 describe('InMemoryCartRepository', () => {
-  it('保存できる', async () => {
+  it('保存したカートを、IDごとに取得できる', async () => {
     const repository = CartRepository.create();
-
     const customerId = CustomerId.generate();
     const cart = createCart(customerId);
+    const otherCustomerId = CustomerId.generate();
+    const otherCart = createCart(otherCustomerId);
 
     await repository.store(cart);
+    await repository.store(otherCart);
 
     const foundCart = await repository.findById(customerId);
+    const foundOtherCart = await repository.findById(otherCustomerId);
     assert(foundCart.isOk());
-    expect(foundCart.value).toEqual(cart);
+    assert(foundOtherCart.isOk());
+    expect(foundCart.value).toStrictEqual(cart);
+    expect(foundOtherCart.value).toStrictEqual(otherCart);
   });
 
-  it('削除できる', async () => {
-
+  it('指定したカートだけを削除できる', async () => {
     const customerId = CustomerId.generate();
-    const cart = createCart(customerId);
-    const repository = CartRepository.create(new Map([[customerId, cart]]));
+    const otherCustomerId = CustomerId.generate();
+    const otherCart = createCart(otherCustomerId);
+    const repository = CartRepository.create(
+      new Map([
+        [customerId, createCart(customerId)],
+        [otherCustomerId, otherCart],
+      ]),
+    );
+    assert((await repository.findById(customerId)).isOk());
 
     await repository.deleteById(customerId);
+
     const foundCart = await repository.findById(customerId);
+    const foundOtherCart = await repository.findById(otherCustomerId);
     assert(foundCart.isErr());
     expect(foundCart.error.customerId).toBe(customerId);
-  })
-})
+    assert(foundOtherCart.isOk());
+    expect(foundOtherCart.value).toStrictEqual(otherCart);
+  });
+});

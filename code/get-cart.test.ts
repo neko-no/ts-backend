@@ -21,9 +21,11 @@ describe('GetCart', () => {
     ];
 
     const cart = Cart.create(customerId, 1, cartItems);
-    const findCartById = () => okAsync(cart);
+    // 指定されたIDのときだけ返すことで、IDが渡っていることも確かめる
+    const findCartById = (id: CustomerId) =>
+      id === customerId ? okAsync(cart) : errAsync(CartNotFoundError.create(id));
     const getCart = GetCart.create(findCartById);
-    
+
     const result = await getCart(customerId);
     expect(result).toStrictEqual(cart);
   });
@@ -33,6 +35,10 @@ describe('GetCart', () => {
     const findCartById = () => errAsync(CartNotFoundError.create(customerId));
     const getCart = GetCart.create(findCartById);
     const result = await getCart(customerId);
-    expect(result).toStrictEqual(Cart.init(customerId));
+    expect(result).toStrictEqual({
+      aggregateId: customerId,
+      sequenceNumber: 0,
+      cartItems: [],
+    });
   })
 })
