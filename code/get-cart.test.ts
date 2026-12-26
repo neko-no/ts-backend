@@ -20,7 +20,7 @@ describe('GetCart', () => {
       },
     ];
 
-    const cart = Cart.create(customerId, cartItems);
+    const cart = Cart.create(customerId, 1, cartItems);
     const findCartById = () => okAsync(cart);
     const getCart = GetCart.create(findCartById);
     

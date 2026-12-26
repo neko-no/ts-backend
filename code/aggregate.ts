@@ -1,5 +1,16 @@
 interface Aggregate<AggregateId> {
   readonly aggregateId: AggregateId;
+  readonly sequenceNumber: number;
 }
 
-export type { Aggregate };
+const InitialSequenceNumber = 0;
+
+const incrementSequenceNumber = (sequenceNumber: number): number => sequenceNumber + 1;
+
+const Aggregate = {
+  InitialSequenceNumber,
+  incrementSequenceNumber
+} as const;
+
+
+export { Aggregate };

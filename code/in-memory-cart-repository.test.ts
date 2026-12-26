@@ -8,7 +8,7 @@ import { Price } from './price.ts';
 import { ProductId } from './product-id.ts';
 
 const createCart = (customerId: CustomerId): Cart => 
-  Cart.create(customerId, [
+  Cart.create(customerId, 2, [
     CartItem.createSingleQuantity(ProductId.generate(), Price.valueOf(1_000)),
     CartItem.createSingleQuantity(ProductId.generate(), Price.valueOf(1_000)),
   ]);
