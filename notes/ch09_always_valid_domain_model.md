@@ -3,6 +3,7 @@ Always-Valid Domain Model
 ## 読了範囲: （未記入）
 
 対応コード:
+
 - （未記入）
 - 確認コードが無い範囲: （未記入）
 
@@ -53,9 +54,30 @@ Always-Valid Domain Model
 
 9.2 Always-Valid Domain Modelの実装
 
+
+
+これまで定義してきたBrand型については，zodで対応するものを利用する．
+
+
+
 9.2.1 値オブジェクトのバリデーション
 
 
+
+zodでの検証をどうするのか？
+
+- zodで型定義をする
+- 検証を実施
+  - parse関数　不変条件違反では，プログラムを停止する
+  - safeParse関数　不変条件違反では，バリデーションの結果を含むZodErrorを返す
+
+
+
+QuantityInputという型は，ブランド化される前の型を表している．
+
+&nbsp;
+
+&nbsp;
 
 9.2.2 エンティティのバリデーション
 
@@ -65,3 +87,4 @@ Always-Valid Domain Model
 
 
 
+&nbsp;
