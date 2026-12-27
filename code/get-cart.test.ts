@@ -16,7 +16,7 @@ describe('GetCart', () => {
       {
         productId: ProductId.generate(),
         quantity: Quantity.parse(1),
-        price: Price.valueOf(1_000),
+        price: Price.parse(1_000),
       },
     ];
 

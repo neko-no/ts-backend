@@ -14,7 +14,7 @@ const createItem = (
 ): CartItem => ({
   productId,
   quantity: Quantity.parse(quantity),
-  price: Price.valueOf(price),
+  price: Price.parse(price),
 });
 
 const createItems = (count: number, quantity = 1, price = 100): CartItem[] =>

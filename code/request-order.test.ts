@@ -13,11 +13,11 @@ import { requestOrder } from './request-order.ts';
 const createItem = (productId: ProductId, quantity: number, price: number): CartItem => ({
   productId,
   quantity: Quantity.parse(quantity),
-  price: Price.valueOf(price),
+  price: Price.parse(price),
 });
 
 const createProduct = (productId: ProductId, price: number): Product =>
-  Product.create(productId, 0, '商品', Price.valueOf(price));
+  Product.create(productId, 0, '商品', Price.parse(price));
 
 // カートに入れた後、A は 1,000円 → 1,200円、B は 500円 → 800円 に値上がりした状況。
 // 商品一覧は順番を変え、カートにない商品も混ぜる。

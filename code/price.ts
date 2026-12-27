@@ -1,25 +1,21 @@
-import assert from 'node:assert';
+import { z } from 'zod';
 
-import type { Brand } from './brand.ts';
+const name = 'Price';
 
-type Price = number & Brand<'Price'>;
+const schema = z.int().min(100).max(10_000).brand(name).meta({
+  example: 1000,
+  description: '価格',
+});
 
-const assertPrice = (value: Price): void => {
-  assert(Number.isInteger(value), '価格は整数で指定してください');
-  assert(value >= 100,'価格は100円以上にしてください');
-  assert(value <= 10_000,'価格は10000円以下にしてください');
-};
+type PriceInput = z.input<typeof schema>;
+type Price = z.output<typeof schema>;
 
-const valueOf = (value: number): Price => {
-  const v = value as Price;
-  assertPrice(v);
-  return v;
-};
-
+const parse = (value: PriceInput): Price => schema.parse(value);
 
 const Price = {
-  valueOf,
+  name,
+  schema,
+  parse,
 } as const;
 
-
-export { Price }; 
+export { Price };
