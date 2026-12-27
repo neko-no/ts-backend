@@ -1,33 +1,40 @@
+import { z } from 'zod';
+
 import { ProductId } from './product-id.ts';
-import { Quantity } from './quantity.ts';
+import { Quantity, type QuantityZodError } from './quantity.ts';
 import { Price } from './price.ts';
 
-interface CartItem {
-  readonly productId: ProductId;
-  readonly quantity: Quantity;
-  readonly price: Price;
-}
 
-const identify = (x: CartItem, y: CartItem): boolean => ProductId.equals(x.productId, y.productId);
+const name = 'CartItem';
 
-// カートに商品を1つ追加する
-const createSingleQuantity = (
-  productId: ProductId,
-  price: Price
-): CartItem => ({
-  productId,
-  quantity: Quantity.parse(1),
-  price
+const schema = z.object({
+  productId: ProductId.schema,
+  price: Price.schema,
+  quantity: Quantity.schema,
+}).readonly().brand(name).meta({
+  id: name,
+  description: 'カート項目',
 });
 
-// カートの商品の個数を追加　(商品の値段が変わっているかもしれないので、値段も受け取る)
-const add = 
+
+type CartItemInput = z.input<typeof schema>;
+type CartItem = z.output<typeof schema>;
+
+const parse = (input: CartItemInput): CartItem => schema.parse(input);
+
+const createSingleQuantity = (productId: ProductId, price: Price): CartItem => parse({productId, quantity:1, price});
+
+
+const add =
   (quantity: Quantity, price: Price) => 
-  (item: CartItem): CartItem => ({
-    ...item,
-    quantity: Quantity.parse(item.quantity + quantity),
-    price,
-  });
+  (item: CartItem): CartItem | QuantityZodError => {
+    const result = Quantity.safeParse(item.quantity + quantity);
+
+    return result.success ? parse({...item, quantity: result.data, price}) : result.error;
+  };
+
+
+const identify = (x: CartItem, y: CartItem): boolean => ProductId.equals(x.productId, y.productId);
 
 
 const calculateTotal = (item: CartItem): number => {
@@ -37,6 +44,9 @@ const calculateTotal = (item: CartItem): number => {
 
 
 const CartItem = {
+  name,
+  schema,
+  parse,
   identify,
   createSingleQuantity,
   add,

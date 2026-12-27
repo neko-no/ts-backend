@@ -11,7 +11,7 @@ const createItem = (
   quantity = 1,
   price = 1_000,
   productId = ProductId.generate(),
-): CartItem => ({
+): CartItem => CartItem.parse({
   productId,
   quantity: Quantity.parse(quantity),
   price: Price.parse(price),

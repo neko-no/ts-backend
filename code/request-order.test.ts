@@ -10,7 +10,7 @@ import { ProductId } from './product-id.ts';
 import { Quantity } from './quantity.ts';
 import { requestOrder } from './request-order.ts';
 
-const createItem = (productId: ProductId, quantity: number, price: number): CartItem => ({
+const createItem = (productId: ProductId, quantity: number, price: number): CartItem => CartItem.parse({
   productId,
   quantity: Quantity.parse(quantity),
   price: Price.parse(price),

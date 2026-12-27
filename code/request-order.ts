@@ -4,7 +4,7 @@ import * as R from 'remeda';
 
 import { Cart } from './cart.ts';
 import type { CartCleared } from './cart-event.ts';
-import type { CartItem } from './cart-item.ts';
+import { CartItem } from './cart-item.ts';
 import { Order } from './order.ts';
 import type { OrderRequested } from './order-event.ts';
 import { OrderId } from './order-id.ts';
@@ -33,11 +33,11 @@ const applyPrice = (
     const maybeProduct = products.find((product) => ProductId.equals(product.aggregateId, item.productId));
     
     if(maybeProduct) {
-      acc.push({
+      acc.push(CartItem.parse({
         productId: item.productId,
         quantity: item.quantity,
         price: maybeProduct.price,
-      });
+      }));
     }
 
     return acc;
