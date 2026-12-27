@@ -3,18 +3,24 @@ import assert from 'node:assert';
 import { err, ok, type Result } from 'neverthrow';
 import * as R from 'remeda';
 
-import type { Aggregate } from './aggregate.ts';
+import { Aggregate } from './aggregate.ts';
 import type { Brand } from './brand.ts';
+import type { CartClearReason } from './cart-clear-reason.ts';
+import { CartCleared, CartItemAdded, CartItemRemoved, CartItemUpdated } from './cart-event.ts';
 import { CartItem } from './cart-item.ts';
 import { CartItemNotFoundError } from './cart-item-not-found-error.ts';
 import type { CustomerId } from './customer-id.ts';
+import { DomainEvent } from './domain-event.ts';
 import { ProductId } from './product-id.ts';
+
+
+const aggregateName = 'Cart';
 
 interface CartNotBranded extends Aggregate<CustomerId> {
   readonly cartItems: ReadonlyArray<CartItem>;
 };
 
-type Cart = CartNotBranded & Brand<'Cart'>;
+type Cart = CartNotBranded & Brand<typeof aggregateName>;
 
 
 // エンティティの生成
@@ -52,10 +58,12 @@ const assertCart = (cart: Cart): void => {
 
 const create = (
   aggregateId: CustomerId,
+  sequenceNumber: number,
   cartItems: ReadonlyArray<CartItem>,
 ): Cart => {
   const notBranded: CartNotBranded = {
     aggregateId,
+    sequenceNumber,
     cartItems,
   };
   const cart = notBranded as Cart;
@@ -63,19 +71,29 @@ const create = (
   return cart;
 }
 
-const init = (aggregateId: CustomerId): Cart => create(aggregateId, []);
+const init = (aggregateId: CustomerId): Cart => create(aggregateId, Aggregate.InitialSequenceNumber, []);
 
 
 // 振る舞いの実装
 const addCartItem = 
   (targetCartItem: CartItem) => 
-  (cart: Cart): Cart => {
-    const { aggregateId, cartItems} = cart;
+  (cart: Cart): [Cart, CartItemAdded | CartItemUpdated] => {
+    const { aggregateId, sequenceNumber, cartItems} = cart;
 
     const updateTargetIndex = R.findIndex(cartItems, (cartItem) => ProductId.equals(cartItem.productId, targetCartItem.productId));
 
     if(updateTargetIndex === -1) {
-      return create(aggregateId, [...cartItems, targetCartItem]);
+      const aggregate = create(
+        aggregateId, 
+        Aggregate.incrementSequenceNumber(sequenceNumber),
+        [...cartItems, targetCartItem]);
+      
+      const event = R.pipe(
+        aggregate,
+        DomainEvent.generate(aggregateName, CartItemAdded.eventName, {cartItem: targetCartItem})
+      );
+
+      return [aggregate, event];
     }
 
     const updated = cartItems.map((cartItem, index) => 
@@ -87,30 +105,68 @@ const addCartItem =
         : cartItem
     );
 
-    return create(aggregateId, updated)
+    const aggregate = create(
+      aggregateId,
+      Aggregate.incrementSequenceNumber(sequenceNumber),
+      updated,
+    );
+
+    const event = R.pipe(
+      aggregate,
+      DomainEvent.generate(aggregateName, CartItemUpdated.eventName, { cartItem: aggregate.cartItems[updateTargetIndex]!,})
+    )
+
+    return [aggregate, event];
   }
 
 const removeCartItem = 
   (productId: ProductId) => 
-  (cart: Cart): Result<Cart, CartItemNotFoundError> => {
-    const { aggregateId, cartItems} = cart;
+  (cart: Cart): Result<[Cart, CartItemRemoved], CartItemNotFoundError> => {
+    const { aggregateId, sequenceNumber, cartItems} = cart;
 
     const removedCartItems = cartItems.filter(
       (cartItem) => !ProductId.equals(cartItem.productId, productId),
     )
 
-    return cartItems.length === removedCartItems.length 
-      ? err(CartItemNotFoundError.create(aggregateId, productId))
-      : ok(create(aggregateId, removedCartItems));
+    if (cartItems.length === removedCartItems.length) {
+      return  err(CartItemNotFoundError.create(aggregateId, productId));
+    }
+
+    const aggregate = create(
+      aggregateId,
+      Aggregate.incrementSequenceNumber(sequenceNumber),
+      removedCartItems,
+    );
+
+    const event = R.pipe(
+      aggregate,
+      DomainEvent.generate(aggregateName, CartItemRemoved.eventName, { productId })
+    );
+
+    return ok([aggregate, event]);
   }
 
 
-const clear = (cart: Cart): Cart => {
-  const { aggregateId } = cart;
-  return create(aggregateId, []);
-}
+const clear = 
+  (reason: CartClearReason) =>
+  (cart: Cart): [Cart, CartCleared] => {
+    const { aggregateId, sequenceNumber } = cart;
+    const aggregate = create(
+      aggregateId,
+      Aggregate.incrementSequenceNumber(sequenceNumber),
+      [],
+    );
+
+    const event = R.pipe(
+      aggregate,
+      DomainEvent.generate(aggregateName, CartCleared.eventName, { reason })
+    )
+
+    return [aggregate, event];
+  }
 
 const Cart = {
+  aggregateName,
   addCartItem,
   clear,
   create,

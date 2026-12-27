@@ -1,0 +1,33 @@
+import assert from 'node:assert';
+import { decodeTime, isValid, ulid } from 'ulidx';
+
+import type { Brand } from './brand.ts';
+
+type DomainEventId = string & Brand<'DomainEventId'>;
+
+const equals = (a: DomainEventId, b: DomainEventId): boolean => a === b;
+
+const assertDomainEventId = (value: DomainEventId): void => {
+  assert(isValid(value), 'ULIDで指定してください');
+};
+
+
+const valueOf = (value: string): DomainEventId => {
+  const v = value as DomainEventId;
+  assertDomainEventId(v);
+  return v;
+};
+
+const generate = (): DomainEventId => valueOf(ulid());
+
+const getTimestamp = (id: DomainEventId): number => decodeTime(id);
+
+const DomainEventId = {
+  valueOf,
+  generate,
+  equals,
+  getTimestamp,
+} as const;
+
+
+export {DomainEventId};
