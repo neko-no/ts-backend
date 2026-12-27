@@ -16,7 +16,7 @@ const createSingleQuantity = (
   price: Price
 ): CartItem => ({
   productId,
-  quantity: Quantity.valueOf(1),
+  quantity: Quantity.parse(1),
   price
 });
 
@@ -25,7 +25,7 @@ const add =
   (quantity: Quantity, price: Price) => 
   (item: CartItem): CartItem => ({
     ...item,
-    quantity: Quantity.valueOf(item.quantity + quantity),
+    quantity: Quantity.parse(item.quantity + quantity),
     price,
   });
 

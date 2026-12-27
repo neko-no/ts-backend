@@ -12,7 +12,7 @@ import { requestOrder } from './request-order.ts';
 
 const createItem = (productId: ProductId, quantity: number, price: number): CartItem => ({
   productId,
-  quantity: Quantity.valueOf(quantity),
+  quantity: Quantity.parse(quantity),
   price: Price.valueOf(price),
 });
 

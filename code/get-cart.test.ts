@@ -15,7 +15,7 @@ describe('GetCart', () => {
     const cartItems = [
       {
         productId: ProductId.generate(),
-        quantity: Quantity.valueOf(1),
+        quantity: Quantity.parse(1),
         price: Price.valueOf(1_000),
       },
     ];

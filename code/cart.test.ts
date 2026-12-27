@@ -13,7 +13,7 @@ const createItem = (
   productId = ProductId.generate(),
 ): CartItem => ({
   productId,
-  quantity: Quantity.valueOf(quantity),
+  quantity: Quantity.parse(quantity),
   price: Price.valueOf(price),
 });
 
