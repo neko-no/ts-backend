@@ -1,6 +1,6 @@
-import type { CartItem } from './cart-item.ts';
-import type { CustomerId } from './customer-id.ts';
-import type { DomainEvent } from './domain-event.ts';
+import type { CartItem } from '../cart/cart-item.ts';
+import type { CustomerId } from '../customer/customer-id.ts';
+import type { DomainEvent } from '../domain-event.ts';
 import type { Order } from './order.ts';
 import type { OrderId } from './order-id.ts';
 

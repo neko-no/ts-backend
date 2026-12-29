@@ -1,6 +1,6 @@
-import { Cart } from './cart.ts';
-import type { FindCartById } from './cart-repository.ts';
-import type { CustomerId } from './customer-id.ts';
+import { Cart } from '../domain/cart/cart.ts';
+import type { FindCartById } from '../port/secondary/persistence/cart-repository.ts';
+import type { CustomerId } from '../domain/customer/customer-id.ts';
 
 type GetCart = (customerId: CustomerId) => Promise<Cart>;
 

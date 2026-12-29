@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { Aggregate } from './aggregate.ts';
+import { Aggregate } from '../aggregate.ts';
 import { Price } from './price.ts';
 import { ProductId } from './product-id.ts';
 

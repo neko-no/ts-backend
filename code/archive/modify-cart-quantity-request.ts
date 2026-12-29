@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
-import { CartItem } from '../cart-item.ts';
-import { CustomerId } from '../customer-id.ts';
-import type { Price } from '../price.ts';
-import { ProductId } from '../product-id.ts';
+import { CartItem } from '../src/app/domain/cart/cart-item.ts';
+import { CustomerId } from '../src/app/domain/customer/customer-id.ts';
+import type { Price } from '../src/app/domain/product/price.ts';
+import { ProductId } from '../src/app/domain/product/product-id.ts';
 
 const schema = z.object({
   customerId: CustomerId.schema,

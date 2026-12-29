@@ -1,6 +1,6 @@
-import type { ApplicationError } from './application-error.ts';
-import type { CustomerId } from './customer-id.ts';
-import type { ProductId } from './product-id.ts';
+import type { ApplicationError } from '../../util/application-error.ts';
+import type { CustomerId } from '../customer/customer-id.ts';
+import type { ProductId } from '../product/product-id.ts';
 
 
 const kind = 'CartItemNotFoundError';

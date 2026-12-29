@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { Cart } from './cart.ts';
-import { CartItem } from './cart-item.ts';
-import { CustomerId } from './customer-id.ts';
+import { Cart } from '../cart/cart.ts';
+import { CartItem } from '../cart/cart-item.ts';
+import { CustomerId } from '../customer/customer-id.ts';
 import { OrderId } from './order-id.ts';
-import { Price } from './price.ts';
-import { Product } from './product.ts';
-import { ProductId } from './product-id.ts';
-import { Quantity } from './quantity.ts';
+import { Price } from '../product/price.ts';
+import { Product } from '../product/product.ts';
+import { ProductId } from '../product/product-id.ts';
+import { Quantity } from '../cart/quantity.ts';
 import { requestOrder } from './request-order.ts';
 
 const createItem = (productId: ProductId, quantity: number, price: number): CartItem => CartItem.parse({

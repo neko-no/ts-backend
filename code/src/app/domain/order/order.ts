@@ -1,10 +1,10 @@
 import * as R from 'remeda';
 import { z } from 'zod';
 
-import { Aggregate } from './aggregate.ts';
-import { CartItem } from './cart-item.ts';
-import { CustomerId } from './customer-id.ts';
-import { DomainEvent } from './domain-event.ts';
+import { Aggregate } from '../aggregate.ts';
+import { CartItem } from '../cart/cart-item.ts';
+import { CustomerId } from '../customer/customer-id.ts';
+import { DomainEvent } from '../domain-event.ts';
 import { OrderRequested } from './order-event.ts';
 import { OrderId } from './order-id.ts';
 

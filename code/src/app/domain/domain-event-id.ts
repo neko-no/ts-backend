@@ -1,7 +1,7 @@
 import assert from 'node:assert';
 import { decodeTime, isValid, ulid } from 'ulidx';
 
-import type { Brand } from './brand.ts';
+import type { Brand } from '../util/brand.ts';
 
 type DomainEventId = string & Brand<'DomainEventId'>;
 

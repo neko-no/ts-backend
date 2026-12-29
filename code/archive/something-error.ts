@@ -1,4 +1,4 @@
-import type { ApplicationError } from '../application-error.ts';
+import type { ApplicationError } from '../src/app/util/application-error.ts';
 
 const kind = 'Something';
 

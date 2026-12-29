@@ -1,6 +1,6 @@
 import type { ResultAsync } from 'neverthrow';
 
-import type { Aggregate } from './aggregate.ts';
+import type { Aggregate } from '../../../domain/aggregate.ts';
 
 interface FindById<A extends Aggregate<unknown>, out E> {
   (aggregateId: A['aggregateId']): ResultAsync<A, E>

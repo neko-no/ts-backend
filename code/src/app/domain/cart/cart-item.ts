@@ -1,10 +1,10 @@
 import type { Result } from 'neverthrow';
 import { z } from 'zod';
 
-import { ProductId } from './product-id.ts';
+import { ProductId } from '../product/product-id.ts';
 import { Quantity } from './quantity.ts';
 import type { QuantityInvariantViolationError } from './quantity-invariant-violation-error.ts';
-import { Price } from './price.ts';
+import { Price } from '../product/price.ts';
 
 
 const name = 'CartItem';

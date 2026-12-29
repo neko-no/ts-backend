@@ -2,9 +2,9 @@ import { assert, describe, expect, it } from 'vitest';
 
 import { Cart } from './cart.ts';
 import { CartItem } from './cart-item.ts';
-import { CustomerId } from './customer-id.ts';
-import { Price } from './price.ts';
-import { ProductId } from './product-id.ts';
+import { CustomerId } from '../customer/customer-id.ts';
+import { Price } from '../product/price.ts';
+import { ProductId } from '../product/product-id.ts';
 import { Quantity } from './quantity.ts';
 
 const createItem = (

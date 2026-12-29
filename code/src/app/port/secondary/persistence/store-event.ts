@@ -1,8 +1,8 @@
 import type { ResultAsync } from 'neverthrow';
 
-import type { Aggregate } from './aggregate.ts';
-import type { ApplicationError } from './application-error.ts';
-import type { DomainEvent } from './domain-event.ts';
+import type { Aggregate } from '../../../domain/aggregate.ts';
+import type { ApplicationError } from '../../../util/application-error.ts';
+import type { DomainEvent } from '../../../domain/domain-event.ts';
 
 // 8.5 イベントストアの設計: StoreEvent
 interface StoreEvent<

@@ -1,11 +1,11 @@
 import { assert, describe, expect, it } from 'vitest';
 
-import { Cart } from './cart.ts';
-import { CartItem } from './cart-item.ts';
-import { CustomerId } from './customer-id.ts';
+import { Cart } from '../../../../app/domain/cart/cart.ts';
+import { CartItem } from '../../../../app/domain/cart/cart-item.ts';
+import { CustomerId } from '../../../../app/domain/customer/customer-id.ts';
 import { CartRepository } from './in-memory-cart-repository.ts';
-import { Price } from './price.ts';
-import { ProductId } from './product-id.ts';
+import { Price } from '../../../../app/domain/product/price.ts';
+import { ProductId } from '../../../../app/domain/product/product-id.ts';
 
 const createCart = (customerId: CustomerId): Cart => 
   Cart.parse({

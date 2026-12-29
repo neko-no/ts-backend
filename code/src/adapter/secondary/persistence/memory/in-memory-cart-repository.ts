@@ -1,9 +1,9 @@
 import { errAsync, okAsync } from 'neverthrow';
 
-import type { Cart } from './cart.ts';
-import { CartNotFoundError } from './cart-not-found-error.ts';
-import type { DeleteCartById, FindCartById, StoreCart } from './cart-repository.ts';
-import type { CustomerId } from './customer-id.ts';
+import type { Cart } from '../../../../app/domain/cart/cart.ts';
+import { CartNotFoundError } from '../../../../app/domain/cart/cart-not-found-error.ts';
+import type { DeleteCartById, FindCartById, StoreCart } from '../../../../app/port/secondary/persistence/cart-repository.ts';
+import type { CustomerId } from '../../../../app/domain/customer/customer-id.ts';
 
 const createFindByIdFn = 
   (aggregates: Map<CustomerId, Cart>): FindCartById =>

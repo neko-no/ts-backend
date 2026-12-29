@@ -1,14 +1,14 @@
 import { errAsync, okAsync } from 'neverthrow';
 import { describe, expect, it } from 'vitest';
 
-import { Cart } from './cart.ts';
-import { CartItem } from './cart-item.ts';
-import { CartNotFoundError } from './cart-not-found-error.ts';
-import { CustomerId } from './customer-id.ts';
+import { Cart } from '../domain/cart/cart.ts';
+import { CartItem } from '../domain/cart/cart-item.ts';
+import { CartNotFoundError } from '../domain/cart/cart-not-found-error.ts';
+import { CustomerId } from '../domain/customer/customer-id.ts';
 import { GetCart } from './get-cart.ts';
-import { Price } from './price.ts';
-import { ProductId } from './product-id.ts';
-import { Quantity } from './quantity.ts';
+import { Price } from '../domain/product/price.ts';
+import { ProductId } from '../domain/product/product-id.ts';
+import { Quantity } from '../domain/cart/quantity.ts';
 
 describe('GetCart', () => {
   it('カートが存在する場合は、そのカートを取得できる', async () => {

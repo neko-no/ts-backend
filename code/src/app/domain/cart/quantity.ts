@@ -3,7 +3,7 @@ import * as R from 'remeda';
 import { z } from 'zod';
 
 import { QuantityInvariantViolationError } from './quantity-invariant-violation-error.ts';
-import { createFromZod } from './result.ts';
+import { createFromZod } from '../../util/result.ts';
 
 const name = 'Quantity';
 

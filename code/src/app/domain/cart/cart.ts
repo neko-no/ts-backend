@@ -2,17 +2,17 @@ import { err, ok, Result } from 'neverthrow';
 import * as R from 'remeda';
 import { z } from 'zod';
 
-import { Aggregate } from './aggregate.ts';
+import { Aggregate } from '../aggregate.ts';
 import type { CartClearReason } from './cart-clear-reason.ts';
 import { CartCleared, CartItemAdded, CartItemRemoved, CartItemUpdated } from './cart-event.ts';
 import { CartInvariantViolationError } from './cart-invariant-violation-error.ts';
 import { CartItem } from './cart-item.ts';
 import { CartItemNotFoundError } from './cart-item-not-found-error.ts';
-import { CustomerId } from './customer-id.ts';
-import { DomainEvent } from './domain-event.ts';
-import { ProductId } from './product-id.ts';
+import { CustomerId } from '../customer/customer-id.ts';
+import { DomainEvent } from '../domain-event.ts';
+import { ProductId } from '../product/product-id.ts';
 import type { QuantityInvariantViolationError } from './quantity-invariant-violation-error.ts';
-import { createFromZod } from './result.ts';
+import { createFromZod } from '../../util/result.ts';
 
 
 const aggregateName = 'Cart';

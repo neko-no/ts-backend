@@ -2,14 +2,14 @@ import assert from 'node:assert';
 
 import * as R from 'remeda';
 
-import { Cart } from './cart.ts';
-import type { CartCleared } from './cart-event.ts';
-import { CartItem } from './cart-item.ts';
+import { Cart } from '../cart/cart.ts';
+import type { CartCleared } from '../cart/cart-event.ts';
+import { CartItem } from '../cart/cart-item.ts';
 import { Order } from './order.ts';
 import type { OrderRequested } from './order-event.ts';
 import { OrderId } from './order-id.ts';
-import type { Product } from './product.ts';
-import { ProductId } from './product-id.ts';
+import type { Product } from '../product/product.ts';
+import { ProductId } from '../product/product-id.ts';
 
 
 const assertExistsProduct = (

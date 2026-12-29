@@ -2,11 +2,11 @@
 import * as R from 'remeda';
 import { assert, describe, expect, it } from 'vitest';
 
-import type { CartItem } from '../cart-item.ts';
-import { CustomerId } from '../customer-id.ts';
-import { Price } from '../price.ts';
-import { ProductId } from '../product-id.ts';
-import { Quantity } from '../quantity.ts';
+import type { CartItem } from '../src/app/domain/cart/cart-item.ts';
+import { CustomerId } from '../src/app/domain/customer/customer-id.ts';
+import { Price } from '../src/app/domain/product/price.ts';
+import { ProductId } from '../src/app/domain/product/product-id.ts';
+import { Quantity } from '../src/app/domain/cart/quantity.ts';
 import { ModifyCartQuantityRequest } from './modify-cart-quantity-request.ts';
 
 const createData = (quantity: unknown = 1) => ({
