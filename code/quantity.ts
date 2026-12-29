@@ -1,4 +1,9 @@
+import type { Result } from 'neverthrow';
+import * as R from 'remeda';
 import { z } from 'zod';
+
+import { QuantityInvariantViolationError } from './quantity-invariant-violation-error.ts';
+import { createFromZod } from './result.ts';
 
 const name = 'Quantity';
 
@@ -12,7 +17,7 @@ type Quantity = z.output<typeof schema>;
 type QuantityZodError = z.ZodError<Quantity>;
 
 const parse = (value: QuantityInput): Quantity => schema.parse(value);
-const safeParse = (value: QuantityInput): z.ZodSafeParseResult<Quantity> => schema.safeParse(value);
+const safeParse = (value: QuantityInput): Result<Quantity, QuantityInvariantViolationError> => R.pipe(schema.safeParse(value), createFromZod(QuantityInvariantViolationError.create));
 
 const Quantity = {
   name,

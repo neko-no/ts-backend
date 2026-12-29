@@ -1,7 +1,9 @@
+import type { Result } from 'neverthrow';
 import { z } from 'zod';
 
 import { ProductId } from './product-id.ts';
-import { Quantity, type QuantityZodError } from './quantity.ts';
+import { Quantity } from './quantity.ts';
+import type { QuantityInvariantViolationError } from './quantity-invariant-violation-error.ts';
 import { Price } from './price.ts';
 
 
@@ -27,11 +29,10 @@ const createSingleQuantity = (productId: ProductId, price: Price): CartItem => p
 
 const add =
   (quantity: Quantity, price: Price) => 
-  (item: CartItem): CartItem | QuantityZodError => {
-    const result = Quantity.safeParse(item.quantity + quantity);
-
-    return result.success ? parse({...item, quantity: result.data, price}) : result.error;
-  };
+  (item: CartItem): Result<CartItem, QuantityInvariantViolationError> =>
+    Quantity.safeParse(item.quantity + quantity).map((newQuantity) =>
+      parse({...item, quantity: newQuantity, price}),
+    );
 
 
 const identify = (x: CartItem, y: CartItem): boolean => ProductId.equals(x.productId, y.productId);

@@ -1,26 +1,32 @@
-import assert from 'node:assert';
-
-import { err, ok, type Result } from 'neverthrow';
+import { err, ok, Result } from 'neverthrow';
 import * as R from 'remeda';
+import { z } from 'zod';
 
 import { Aggregate } from './aggregate.ts';
-import type { Brand } from './brand.ts';
 import type { CartClearReason } from './cart-clear-reason.ts';
 import { CartCleared, CartItemAdded, CartItemRemoved, CartItemUpdated } from './cart-event.ts';
+import { CartInvariantViolationError } from './cart-invariant-violation-error.ts';
 import { CartItem } from './cart-item.ts';
 import { CartItemNotFoundError } from './cart-item-not-found-error.ts';
-import type { CustomerId } from './customer-id.ts';
+import { CustomerId } from './customer-id.ts';
 import { DomainEvent } from './domain-event.ts';
 import { ProductId } from './product-id.ts';
+import type { QuantityInvariantViolationError } from './quantity-invariant-violation-error.ts';
+import { createFromZod } from './result.ts';
 
 
 const aggregateName = 'Cart';
 
-interface CartNotBranded extends Aggregate<CustomerId> {
-  readonly cartItems: ReadonlyArray<CartItem>;
-};
+const schema = Aggregate.makeBrandedSchema(
+  CustomerId.schema,
+  z.object({ cartItems: z.array(CartItem.schema).readonly() }),
+  aggregateName,
+  { id: aggregateName, description: 'カート' },
+);
 
-type Cart = CartNotBranded & Brand<typeof aggregateName>;
+type CartInput = z.input<typeof schema>;
+type Cart = z.output<typeof schema>;
+type CartZodError = z.ZodError<Cart>;
 
 
 // エンティティの生成
@@ -50,74 +56,81 @@ const calculateTotalPrice = (cart: Cart): number => {
 
 const withinTotalPriceLimit = (cart: Cart): boolean => calculateTotalPrice(cart) <= TotalPriceLimit;
 
-const assertCart = (cart: Cart): void => {
-  assert(withinItemsLimit(cart), `カート項目数が${ItemsLimit.toString()}を上回っています`);
-  assert(withinTotalQuantityLimit(cart), `総数が${TotalQuantityLimit.toString()}を上回っています`);
-  assert(withinTotalPriceLimit(cart), `総額が${TotalPriceLimit.toString()}を上回っています`);
-};
+// 検証関数が Cart 型を使うので、スキーマを定義した後で不変条件を足す
+const schemaWithRefinements = schema
+  .refine(withinItemsLimit, `カート項目数が${ItemsLimit.toString()}を上回っています`)
+  .refine(withinTotalQuantityLimit, `総数が${TotalQuantityLimit.toString()}を上回っています`)
+  .refine(withinTotalPriceLimit, `総額が${TotalPriceLimit.toString()}を上回っています`);
 
-const create = (
-  aggregateId: CustomerId,
-  sequenceNumber: number,
-  cartItems: ReadonlyArray<CartItem>,
-): Cart => {
-  const notBranded: CartNotBranded = {
+const parse = (value: CartInput): Cart => schemaWithRefinements.parse(value);
+
+const safeParse = (value: CartInput): Result<Cart, CartInvariantViolationError> =>
+  R.pipe(
+    schemaWithRefinements.safeParse(value),
+    createFromZod(CartInvariantViolationError.create),
+  );
+
+const init = (aggregateId: CustomerId): Cart =>
+  parse({
     aggregateId,
-    sequenceNumber,
-    cartItems,
-  };
-  const cart = notBranded as Cart;
-  assertCart(cart);
-  return cart;
-}
-
-const init = (aggregateId: CustomerId): Cart => create(aggregateId, Aggregate.InitialSequenceNumber, []);
+    sequenceNumber: Aggregate.InitialSequenceNumber,
+    cartItems: [],
+  });
 
 
 // 振る舞いの実装
-const addCartItem = 
-  (targetCartItem: CartItem) => 
-  (cart: Cart): [Cart, CartItemAdded | CartItemUpdated] => {
-    const { aggregateId, sequenceNumber, cartItems} = cart;
+const addCartItem =
+  (targetCartItem: CartItem) =>
+  (cart: Cart): Result<
+    [Cart, CartItemAdded | CartItemUpdated],
+    QuantityInvariantViolationError | CartInvariantViolationError
+  > => {
+    const { aggregateId, sequenceNumber, cartItems } = cart;
 
     const updateTargetIndex = R.findIndex(cartItems, (cartItem) => ProductId.equals(cartItem.productId, targetCartItem.productId));
 
-    if(updateTargetIndex === -1) {
-      const aggregate = create(
-        aggregateId, 
-        Aggregate.incrementSequenceNumber(sequenceNumber),
-        [...cartItems, targetCartItem]);
-      
-      const event = R.pipe(
-        aggregate,
-        DomainEvent.generate(aggregateName, CartItemAdded.eventName, {cartItem: targetCartItem})
-      );
+    // カートにない商品: 末尾に追加する
+    if (updateTargetIndex === -1) {
+      return safeParse({
+        aggregateId,
+        sequenceNumber: Aggregate.incrementSequenceNumber(sequenceNumber),
+        cartItems: [...cartItems, targetCartItem],
+      }).map((aggregate) => {
+        const event = R.pipe(
+          aggregate,
+          DomainEvent.generate(aggregateName, CartItemAdded.eventName, { cartItem: targetCartItem }),
+        );
 
-      return [aggregate, event];
+        return [aggregate, event];
+      });
     }
 
-    const updated = cartItems.map((cartItem, index) => 
-      updateTargetIndex === index ?
-        R.pipe(
-            cartItem,
-            CartItem.add(targetCartItem.quantity, targetCartItem.price),
-        ) 
-        : cartItem
+    // カートにある商品: 数量を加算する（数量の上限を超えると err になる）
+    const updatedCartItems = Result.combine(
+      cartItems.map((cartItem, index) =>
+        updateTargetIndex === index
+          ? R.pipe(cartItem, CartItem.add(targetCartItem.quantity, targetCartItem.price))
+          : ok(cartItem),
+      ),
     );
 
-    const aggregate = create(
-      aggregateId,
-      Aggregate.incrementSequenceNumber(sequenceNumber),
-      updated,
-    );
+    return updatedCartItems
+      .andThen((updated) =>
+        safeParse({
+          aggregateId,
+          sequenceNumber: Aggregate.incrementSequenceNumber(sequenceNumber),
+          cartItems: updated,
+        }),
+      )
+      .map((aggregate) => {
+        const event = R.pipe(
+          aggregate,
+          DomainEvent.generate(aggregateName, CartItemUpdated.eventName, { cartItem: aggregate.cartItems[updateTargetIndex]! }),
+        );
 
-    const event = R.pipe(
-      aggregate,
-      DomainEvent.generate(aggregateName, CartItemUpdated.eventName, { cartItem: aggregate.cartItems[updateTargetIndex]!,})
-    )
-
-    return [aggregate, event];
-  }
+        return [aggregate, event];
+      });
+  };
 
 const removeCartItem = 
   (productId: ProductId) => 
@@ -132,11 +145,11 @@ const removeCartItem =
       return  err(CartItemNotFoundError.create(aggregateId, productId));
     }
 
-    const aggregate = create(
+    const aggregate = parse({
       aggregateId,
-      Aggregate.incrementSequenceNumber(sequenceNumber),
-      removedCartItems,
-    );
+      sequenceNumber: Aggregate.incrementSequenceNumber(sequenceNumber),
+      cartItems: removedCartItems,
+    });
 
     const event = R.pipe(
       aggregate,
@@ -151,11 +164,11 @@ const clear =
   (reason: CartClearReason) =>
   (cart: Cart): [Cart, CartCleared] => {
     const { aggregateId, sequenceNumber } = cart;
-    const aggregate = create(
+    const aggregate = parse({
       aggregateId,
-      Aggregate.incrementSequenceNumber(sequenceNumber),
-      [],
-    );
+      sequenceNumber: Aggregate.incrementSequenceNumber(sequenceNumber),
+      cartItems: [],
+    });
 
     const event = R.pipe(
       aggregate,
@@ -167,11 +180,14 @@ const clear =
 
 const Cart = {
   aggregateName,
-  addCartItem,
-  clear,
-  create,
+  schema: schemaWithRefinements,
+  parse,
+  safeParse,
   init,
+  addCartItem,
   removeCartItem,
+  clear,
 } as const;
 
 export { Cart };
+export type { CartZodError };

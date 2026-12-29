@@ -21,7 +21,7 @@ describe('GetCart', () => {
       }),
     ];
 
-    const cart = Cart.create(customerId, 1, cartItems);
+    const cart = Cart.parse({ aggregateId: customerId, sequenceNumber: 1, cartItems });
     // 指定されたIDのときだけ返すことで、IDが渡っていることも確かめる
     const findCartById = (id: CustomerId) =>
       id === customerId ? okAsync(cart) : errAsync(CartNotFoundError.create(id));

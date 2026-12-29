@@ -17,17 +17,18 @@ const createItem = (productId: ProductId, quantity: number, price: number): Cart
 });
 
 const createProduct = (productId: ProductId, price: number): Product =>
-  Product.create(productId, 0, '商品', Price.parse(price));
+  Product.parse({ aggregateId: productId, sequenceNumber: 0, name: '商品', price: Price.parse(price) });
 
 // カートに入れた後、A は 1,000円 → 1,200円、B は 500円 → 800円 に値上がりした状況。
 // 商品一覧は順番を変え、カートにない商品も混ぜる。
 const setup = () => {
   const productIdA = ProductId.generate();
   const productIdB = ProductId.generate();
-  const cart = Cart.create(CustomerId.generate(), 5, [
-    createItem(productIdA, 2, 1_000),
-    createItem(productIdB, 3, 500),
-  ]);
+  const cart = Cart.parse({
+    aggregateId: CustomerId.generate(),
+    sequenceNumber: 5,
+    cartItems: [createItem(productIdA, 2, 1_000), createItem(productIdB, 3, 500)],
+  });
   const productA = createProduct(productIdA, 1_200);
   const productB = createProduct(productIdB, 800);
   const products = [createProduct(ProductId.generate(), 300), productB, productA];
