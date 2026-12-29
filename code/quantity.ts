@@ -1,24 +1,30 @@
-import assert from 'node:assert';
+import type { Result } from 'neverthrow';
+import * as R from 'remeda';
+import { z } from 'zod';
 
-import type { Brand } from './brand.ts';
+import { QuantityInvariantViolationError } from './quantity-invariant-violation-error.ts';
+import { createFromZod } from './result.ts';
 
-type Quantity = number & Brand<'Quantity'>;
+const name = 'Quantity';
 
-const assertQuantity = (value: Quantity): void => {
-  assert(Number.isInteger(value), '数量は整数で指定してください');
-  assert(value >= 1, '数量は1以上にしてください');
-  assert(value <= 10, '数量は10以下にしてください');
-};
+const schema = z.int().min(1).max(10).brand(name).meta({
+  example: 2,
+  description: '数量',
+});
 
+type QuantityInput = z.input<typeof schema>;
+type Quantity = z.output<typeof schema>;
+type QuantityZodError = z.ZodError<Quantity>;
 
-const valueOf = (value: number): Quantity => {
-  const v = value as Quantity;
-  assertQuantity(v);
-  return v;
-}
+const parse = (value: QuantityInput): Quantity => schema.parse(value);
+const safeParse = (value: QuantityInput): Result<Quantity, QuantityInvariantViolationError> => R.pipe(schema.safeParse(value), createFromZod(QuantityInvariantViolationError.create));
 
 const Quantity = {
-  valueOf
+  name,
+  schema,
+  parse,
+  safeParse,
 } as const;
 
 export { Quantity };
+export type { QuantityZodError };

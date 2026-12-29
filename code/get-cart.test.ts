@@ -2,6 +2,7 @@ import { errAsync, okAsync } from 'neverthrow';
 import { describe, expect, it } from 'vitest';
 
 import { Cart } from './cart.ts';
+import { CartItem } from './cart-item.ts';
 import { CartNotFoundError } from './cart-not-found-error.ts';
 import { CustomerId } from './customer-id.ts';
 import { GetCart } from './get-cart.ts';
@@ -13,14 +14,14 @@ describe('GetCart', () => {
   it('カートが存在する場合は、そのカートを取得できる', async () => {
     const customerId = CustomerId.generate();
     const cartItems = [
-      {
+      CartItem.parse({
         productId: ProductId.generate(),
-        quantity: Quantity.valueOf(1),
-        price: Price.valueOf(1_000),
-      },
+        quantity: Quantity.parse(1),
+        price: Price.parse(1_000),
+      }),
     ];
 
-    const cart = Cart.create(customerId, 1, cartItems);
+    const cart = Cart.parse({ aggregateId: customerId, sequenceNumber: 1, cartItems });
     // 指定されたIDのときだけ返すことで、IDが渡っていることも確かめる
     const findCartById = (id: CustomerId) =>
       id === customerId ? okAsync(cart) : errAsync(CartNotFoundError.create(id));

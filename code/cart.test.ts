@@ -11,10 +11,10 @@ const createItem = (
   quantity = 1,
   price = 1_000,
   productId = ProductId.generate(),
-): CartItem => ({
+): CartItem => CartItem.parse({
   productId,
-  quantity: Quantity.valueOf(quantity),
-  price: Price.valueOf(price),
+  quantity: Quantity.parse(quantity),
+  price: Price.parse(price),
 });
 
 const createItems = (count: number, quantity = 1, price = 100): CartItem[] =>
@@ -22,7 +22,7 @@ const createItems = (count: number, quantity = 1, price = 100): CartItem[] =>
 
 // 期待値を具体的に書けるように、sequenceNumber が 5 のカートから始める
 const createCart = (items: CartItem[]): Cart =>
-  Cart.create(CustomerId.generate(), 5, items);
+  Cart.parse({ aggregateId: CustomerId.generate(), sequenceNumber: 5, cartItems: items });
 
 describe('Cart.init', () => {
   it('項目がなく、sequenceNumber が 0 のカートを作る', () => {
@@ -42,7 +42,10 @@ describe('Cart.addCartItem', () => {
     const itemB = createItem(2, 500);
     const before = createCart([itemA]);
 
-    const [cart, event] = Cart.addCartItem(itemB)(before);
+    const result = Cart.addCartItem(itemB)(before);
+
+    assert(result.isOk());
+    const [cart, event] = result.value;
 
     expect(cart.cartItems).toStrictEqual([itemA, itemB]);
     expect(cart.sequenceNumber).toBe(6);
@@ -61,7 +64,10 @@ describe('Cart.addCartItem', () => {
     const itemB = createItem(1, 500);
     const before = createCart([itemA, itemB]);
 
-    const [cart, event] = Cart.addCartItem(createItem(2, 700, itemB.productId))(before);
+    const result = Cart.addCartItem(createItem(2, 700, itemB.productId))(before);
+
+    assert(result.isOk());
+    const [cart, event] = result.value;
 
     const updatedB = createItem(3, 700, itemB.productId);
     expect(cart.cartItems).toStrictEqual([itemA, updatedB]);
@@ -149,9 +155,35 @@ describe('Cart の上限', () => {
     expect(() => createCart([createItem(10, 10_000), createItem(1, 100)])).toThrow('総額');
   });
 
-  it('振る舞いで上限を超える場合も例外になる', () => {
+  it('新しい商品の追加で項目数の上限を超えると、CartInvariantViolationError の err になる', () => {
     const before = createCart(createItems(10));
 
-    expect(() => Cart.addCartItem(createItem())(before)).toThrow('カート項目数');
+    const result = Cart.addCartItem(createItem())(before);
+
+    assert(result.isErr());
+    expect(result.error.kind).toBe('CartInvariantViolationError');
+    expect(result.error.message).toContain('カート項目数');
+  });
+
+  it('数量の加算で総数の上限を超えると、CartInvariantViolationError の err になる', () => {
+    const target = createItem(9, 100);
+    const before = createCart([target, ...createItems(2, 10), createItem(1, 100)]);
+
+    const result = Cart.addCartItem(createItem(1, 100, target.productId))(before);
+
+    assert(result.isErr());
+    expect(result.error.kind).toBe('CartInvariantViolationError');
+    expect(result.error.message).toContain('総数');
+  });
+
+  it('同じ商品の数量は 10 まで加算でき、超えると QuantityInvariantViolationError の err になる', () => {
+    const item = createItem(9, 100);
+    const before = createCart([item]);
+
+    expect(Cart.addCartItem(createItem(1, 100, item.productId))(before).isOk()).toBe(true);
+
+    const result = Cart.addCartItem(createItem(2, 100, item.productId))(before);
+    assert(result.isErr());
+    expect(result.error.kind).toBe('QuantityInvariantViolationError');
   });
 });

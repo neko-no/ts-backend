@@ -1,36 +1,30 @@
-import type { Aggregate } from './aggregate.ts';
-import type { Brand } from './brand.ts';
-import type { Price } from './price.ts';
-import type { ProductId } from './product-id.ts';
+import { z } from 'zod';
+
+import { Aggregate } from './aggregate.ts';
+import { Price } from './price.ts';
+import { ProductId } from './product-id.ts';
 
 const aggregateName = 'Product';
 
-interface ProductNotBranded extends Aggregate<ProductId> {
-  readonly name: string;
-  readonly price: Price;
-};
+const schema = Aggregate.makeBrandedSchema(
+  ProductId.schema,
+  z.object({
+    name: z.string(),
+    price: Price.schema,
+  }),
+  aggregateName,
+  { id: aggregateName, description: '商品' },
+);
 
-type Product = ProductNotBranded & Brand<typeof aggregateName>;
+type ProductInput = z.input<typeof schema>;
+type Product = z.output<typeof schema>;
 
-const create = (
-  aggregateId: ProductId,
-  sequenceNumber: number,
-  name: string,
-  price: Price,
-): Product => {
-  const notBranded: ProductNotBranded = {
-    aggregateId,
-    sequenceNumber,
-    name,
-    price,
-  };
-
-  return notBranded as Product;
-};
+const parse = (value: ProductInput): Product => schema.parse(value);
 
 const Product = {
   aggregateName,
-  create,
+  schema,
+  parse,
 } as const;
 
 export { Product };

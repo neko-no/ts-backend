@@ -1,30 +1,28 @@
-import assert from 'node:assert';
-import { isValid, ulid} from 'ulidx';
+import { ulid } from 'ulidx';
+import { z } from 'zod';
 
-import type { Brand } from './brand.ts';
+const name = 'ProductId';
 
+const schema = z.ulid().brand(name).meta({
+  example: '01KAN6MY2AJFPVGQATAS6CK9XX',
+  description: '商品ID (ULID)',
+});
 
-type ProductId = string & Brand<'ProductId'>;
+type ProductIdInput = z.input<typeof schema>;
+type ProductId = z.output<typeof schema>;
 
 const equals = (a: ProductId, b: ProductId): boolean => a === b;
 
-const assertProductId = (value: ProductId): void => {
-  assert(isValid(value), 'ULIDで指定してください');
-};
+const parse = (value: ProductIdInput): ProductId => schema.parse(value);
 
-
-const valueOf = (value: string): ProductId => {
-  const v = value as ProductId;
-  assertProductId(v);
-  return v;
-}
-
-const generate = (): ProductId => valueOf(ulid());
+const generate = (): ProductId => parse(ulid());
 
 const ProductId = {
+  name,
+  schema,
+  parse,
   equals,
   generate,
-  valueOf
 } as const;
 
-export {ProductId};
+export { ProductId };
