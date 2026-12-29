@@ -1,11 +1,15 @@
 Always-Valid Domain Model
 
-## 読了範囲: （未記入）
+## 読了範囲: 9.1 〜 9.2.3（第9章すべて）
 
 対応コード:
 
-- （未記入）
-- 確認コードが無い範囲: （未記入）
+- `code/quantity.ts`、`code/price.ts`、`code/product-id.ts`、`code/customer-id.ts`、`code/order-id.ts`（9.2.1 値オブジェクトのスキーマ化）
+- `code/result.ts`、`code/quantity-invariant-violation-error.ts`、`code/cart-item.ts`（9.2.2 エンティティ。土台は第3章の `code/application-error.ts`）
+- `code/aggregate.ts`、`code/aggregate.test-d.ts`、`code/cart.ts`、`code/cart-invariant-violation-error.ts`、`code/cart.test.ts`（9.2.2 集約のスキーマと不変条件）
+- `code/order.ts`、`code/product.ts`、`code/request-order.ts`、`code/request-order.test.ts`、`code/get-cart.test.ts`、`code/in-memory-cart-repository.test.ts`（9.2.2 のスキーマを、既存の集約と呼び出し側に適用）
+- `code/archive/modify-cart-quantity-request.ts`、`code/archive/modify-cart-quantity-request.test.ts`（9.2.3 入力値の検証基準と不変条件の統合）
+- 確認コードが無い範囲: 9.1（概念の説明）
 
 
 
