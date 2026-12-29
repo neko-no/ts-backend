@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ヘキサゴナル・アーキテクチャ：5つの関係と組み立て（商品の登録）</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', 'Noto Sans JP', 'Hiragino Sans', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif JP', 'Hiragino Mincho ProN', serif;
+      --font-mono:     'Geist Mono', 'Noto Sans JP', 'Hiragino Sans', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 640" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arch-rel-title arch-rel-desc">
+  <title id="arch-rel-title">ヘキサゴナル・アーキテクチャ：5つの関係と組み立て（商品の登録）</title>
+  <desc id="arch-rel-desc">商品の登録を題材に、app（アプリケーションコア）内の domain・port・useCase と、外側の adapter・entryPoint の5つの依存関係を示す図。外側の entryPoint だけが具体実装を知り、adapter と useCase を組み立てて起動する。app から外側への依存の矢印は1本もない。</desc>
+  <defs>
+    <marker id="arch-rel-arrow-dep" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/>
+    </marker>
+    <marker id="arch-rel-arrow-wire" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#bf4520"/>
+    </marker>
+  </defs>
+
+  <!-- 背景 -->
+  <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+  <!-- ヘッダー -->
+  <text x="14" y="32" fill="#2d3142" font-size="16" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">ヘキサゴナル・アーキテクチャ：5つの関係と組み立て（商品の登録）</text>
+  <text x="14" y="50" fill="#4f5d75" font-size="11" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">矢印は依存する向き（import する側 → される側）。app の中から外側への依存は1本もない。</text>
+
+  <!-- app（アプリケーションコア）外枠 -->
+  <rect x="220" y="190" width="520" height="374" rx="8" fill="none" stroke="#2d3142" stroke-width="1.2"/>
+  <text x="234" y="213" fill="#2d3142" font-size="12" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">app（アプリケーションコア）</text>
+  <text x="726" y="213" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="end" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">外側の技術を知らない</text>
+
+  <!-- entryPoint からの組み立ての線（色付き） -->
+  <path d="M 260 108 H 112 Q 104 108 104 116 V 248" fill="none" stroke="#bf4520" stroke-width="1.5" marker-end="url(#arch-rel-arrow-wire)"/>
+  <text x="182" y="98" fill="#bf4520" font-size="10" font-weight="500" text-anchor="middle" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">useCase を渡して起動</text>
+
+  <line x1="480" y1="148" x2="480" y2="230" stroke="#bf4520" stroke-width="1.5" marker-end="url(#arch-rel-arrow-wire)"/>
+  <text x="490" y="172" fill="#bf4520" font-size="10" font-weight="500" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">adapter を渡して組み立て</text>
+
+  <path d="M 700 108 H 848 Q 856 108 856 116 V 248" fill="none" stroke="#bf4520" stroke-width="1.5" marker-end="url(#arch-rel-arrow-wire)"/>
+  <text x="778" y="98" fill="#bf4520" font-size="10" font-weight="500" text-anchor="middle" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">使う実装を選んで生成</text>
+
+  <!-- 依存の線（実線＝使う、破線＝実装する） -->
+  <line x1="198" y1="314" x2="232" y2="314" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-rel-arrow-dep)"/>
+  <line x1="396" y1="314" x2="364" y2="314" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arch-rel-arrow-dep)"/>
+  <line x1="564" y1="314" x2="596" y2="314" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-rel-arrow-dep)"/>
+  <line x1="762" y1="314" x2="728" y2="314" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arch-rel-arrow-dep)"/>
+  <line x1="298" y1="398" x2="298" y2="442" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-rel-arrow-dep)"/>
+  <line x1="480" y1="398" x2="480" y2="442" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-rel-arrow-dep)"/>
+  <line x1="662" y1="398" x2="662" y2="442" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-rel-arrow-dep)"/>
+
+  <!-- entryPoint（外側・上中央） -->
+  <rect x="260" y="68" width="440" height="80" rx="6" fill="#f5f5f5"/>
+  <rect x="260" y="68" width="440" height="80" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.4"/>
+  <text x="276" y="90" fill="#bf4520" font-size="13" font-weight="600" text-anchor="start" font-family="'Geist Mono','Noto Sans JP','Hiragino Sans',monospace">entryPoint</text>
+  <text x="684" y="90" fill="#bf4520" font-size="10" font-weight="500" text-anchor="end" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">app の外側・組み立てと起動</text>
+  <text x="276" y="112" fill="#2d3142" font-size="11" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">使う adapter を選び、useCase に渡して組み立て、起動する</text>
+  <text x="276" y="132" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">adapter と useCase の具体的な実装を知っているのはここだけ</text>
+
+  <!-- adapter/primary（外側・左） -->
+  <rect x="10" y="248" width="188" height="132" rx="6" fill="#f5f5f5"/>
+  <rect x="10" y="248" width="188" height="132" rx="6" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4"/>
+  <text x="22" y="270" fill="#2d3142" font-size="11" font-weight="600" text-anchor="start" font-family="'Geist Mono','Noto Sans JP','Hiragino Sans',monospace">adapter/primary</text>
+  <text x="22" y="288" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">app の外側</text>
+  <text x="22" y="312" fill="#2d3142" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">CLI の入力を受け取り、</text>
+  <text x="22" y="328" fill="#2d3142" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">port/primary を呼び出す</text>
+  <text x="22" y="352" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">例</text>
+  <text x="22" y="368" fill="#2d3142" font-size="10" font-weight="500" text-anchor="start" font-family="'Geist Mono','Noto Sans JP','Hiragino Sans',monospace">RegisterProductHandler</text>
+
+  <!-- adapter/secondary（外側・右） -->
+  <rect x="762" y="248" width="188" height="132" rx="6" fill="#f5f5f5"/>
+  <rect x="762" y="248" width="188" height="132" rx="6" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4"/>
+  <text x="774" y="270" fill="#2d3142" font-size="11" font-weight="600" text-anchor="start" font-family="'Geist Mono','Noto Sans JP','Hiragino Sans',monospace">adapter/secondary</text>
+  <text x="774" y="288" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">app の外側</text>
+  <text x="774" y="312" fill="#2d3142" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">port/secondary を実装し、</text>
+  <text x="774" y="328" fill="#2d3142" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">メモリや DB に保存する</text>
+  <text x="774" y="352" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">例</text>
+  <text x="774" y="368" fill="#2d3142" font-size="10" font-weight="500" text-anchor="start" font-family="'Geist Mono','Noto Sans JP','Hiragino Sans',monospace">ProductRepositoryOnMemory</text>
+
+  <!-- port/primary（app 内・左） -->
+  <rect x="232" y="230" width="132" height="168" rx="6" fill="#f5f5f5"/>
+  <rect x="232" y="230" width="132" height="168" rx="6" fill="rgba(79,93,117,0.10)" stroke="#4f5d75" stroke-width="1"/>
+  <text x="242" y="254" fill="#2d3142" font-size="11" font-weight="600" text-anchor="start" font-family="'Geist Mono','Noto Sans JP','Hiragino Sans',monospace">port/primary</text>
+  <text x="242" y="274" fill="#2d3142" font-size="11" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">外に提供する操作</text>
+  <text x="242" y="296" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">型だけの約束</text>
+  <text x="242" y="314" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">domain の型を使う</text>
+  <text x="242" y="364" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">例</text>
+  <text x="242" y="380" fill="#2d3142" font-size="10" font-weight="500" text-anchor="start" font-family="'Geist Mono','Noto Sans JP','Hiragino Sans',monospace">RegisterProduct</text>
+
+  <!-- useCase（app 内・中央） -->
+  <rect x="396" y="230" width="168" height="168" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+  <text x="408" y="254" fill="#2d3142" font-size="12" font-weight="600" text-anchor="start" font-family="'Geist Mono','Noto Sans JP','Hiragino Sans',monospace">useCase</text>
+  <text x="408" y="274" fill="#2d3142" font-size="11" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">処理の手順を組み立てる</text>
+  <text x="408" y="294" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">port/primary を実装し、</text>
+  <text x="408" y="310" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">port/secondary と</text>
+  <text x="408" y="326" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">domain を使う</text>
+  <text x="408" y="342" fill="#2d3142" font-size="10" font-weight="500" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">adapter は知らない</text>
+  <text x="408" y="364" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">例</text>
+  <text x="408" y="380" fill="#2d3142" font-size="10" font-weight="500" text-anchor="start" font-family="'Geist Mono','Noto Sans JP','Hiragino Sans',monospace">RegisterProductUseCase</text>
+
+  <!-- port/secondary（app 内・右） -->
+  <rect x="596" y="230" width="132" height="168" rx="6" fill="#f5f5f5"/>
+  <rect x="596" y="230" width="132" height="168" rx="6" fill="rgba(79,93,117,0.10)" stroke="#4f5d75" stroke-width="1"/>
+  <text x="606" y="254" fill="#2d3142" font-size="11" font-weight="600" text-anchor="start" font-family="'Geist Mono','Noto Sans JP','Hiragino Sans',monospace">port/secondary</text>
+  <text x="606" y="274" fill="#2d3142" font-size="11" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">外に求める操作</text>
+  <text x="606" y="296" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">型だけの約束</text>
+  <text x="606" y="314" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">domain の型を使う</text>
+  <text x="606" y="364" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">例</text>
+  <text x="606" y="380" fill="#2d3142" font-size="10" font-weight="500" text-anchor="start" font-family="'Geist Mono','Noto Sans JP','Hiragino Sans',monospace">StoreProductEvent</text>
+
+  <!-- domain（app 内・下） -->
+  <rect x="232" y="442" width="496" height="106" rx="6" fill="#f5f5f5"/>
+  <rect x="232" y="442" width="496" height="106" rx="6" fill="rgba(45,49,66,0.04)" stroke="#2d3142" stroke-width="1"/>
+  <text x="246" y="466" fill="#2d3142" font-size="12" font-weight="600" text-anchor="start" font-family="'Geist Mono','Noto Sans JP','Hiragino Sans',monospace">domain</text>
+  <text x="304" y="466" fill="#2d3142" font-size="11" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">業務のルールを持つ</text>
+  <text x="714" y="466" fill="#4f5d75" font-size="10" font-weight="500" text-anchor="end" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">ほかの4つのどれにも依存しない</text>
+  <line x1="246" y1="480" x2="714" y2="480" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+  <text x="246" y="502" fill="#4f5d75" font-size="10" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">集約・モデル</text>
+  <text x="246" y="524" fill="#2d3142" font-size="10" font-weight="500" text-anchor="start" font-family="'Geist Mono','Noto Sans JP','Hiragino Sans',monospace">Product</text>
+  <text x="368" y="502" fill="#4f5d75" font-size="10" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">ドメインイベント</text>
+  <text x="368" y="524" fill="#2d3142" font-size="10" font-weight="500" text-anchor="start" font-family="'Geist Mono','Noto Sans JP','Hiragino Sans',monospace">ProductRegistered</text>
+  <text x="532" y="502" fill="#4f5d75" font-size="10" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">業務エラー</text>
+  <text x="532" y="524" fill="#2d3142" font-size="10" font-weight="500" text-anchor="start" font-family="'Geist Mono','Noto Sans JP','Hiragino Sans',monospace">ProductNameDuplicatedError</text>
+
+  <!-- 凡例 -->
+  <line x1="14" y1="584" x2="946" y2="584" stroke="rgba(45,49,66,0.16)" stroke-width="0.8"/>
+  <text x="14" y="612" fill="#4f5d75" font-size="10" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">凡例</text>
+  <line x1="48" y1="608" x2="80" y2="608" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-rel-arrow-dep)"/>
+  <text x="88" y="612" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">使う（依存の向き）</text>
+  <line x1="194" y1="608" x2="226" y2="608" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arch-rel-arrow-dep)"/>
+  <text x="234" y="612" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">実装する</text>
+  <line x1="290" y1="608" x2="322" y2="608" stroke="#bf4520" stroke-width="1.5" marker-end="url(#arch-rel-arrow-wire)"/>
+  <text x="330" y="612" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">組み立てる（entryPoint から）</text>
+  <rect x="500" y="601" width="20" height="14" rx="3" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+  <text x="526" y="612" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">組み立て起点</text>
+  <rect x="602" y="601" width="20" height="14" rx="3" fill="rgba(79,93,117,0.10)" stroke="#4f5d75" stroke-width="1"/>
+  <text x="628" y="612" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">約束（型だけ）</text>
+  <rect x="714" y="601" width="20" height="14" rx="3" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="740" y="612" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">外側の実装</text>
+  <text x="946" y="612" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="end" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">app から外への依存なし</text>
+</svg>
+    </div>
+  </div>
+</body>
+</html>
