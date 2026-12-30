@@ -1,3 +1,4 @@
+import * as fc from 'fast-check';
 import { assert, describe, expect, it } from 'vitest';
 
 import { Price } from '../../../../app/domain/product/price.ts';
@@ -36,6 +37,43 @@ describe('ProductRepositoryOnMemory.findById', () => {
 });
 
 describe('ProductRepositoryOnMemory.store', () => {
+  it('完了を待たずに続けて登録しても、各名前の最初の商品だけが残る', async () => {
+    const names = fc.array(fc.constantFrom('Banana', 'Apple'), { minLength: 3, maxLength: 8 });
+
+    await fc.assert(
+      fc.asyncProperty(names, async (inputs) => {
+        const repository = ProductRepositoryOnMemory.create();
+        const entries = inputs.map((name, index) =>
+          Product.register(
+            Product.parse({
+              aggregateId: ProductId.parse(`01KAN6MY2AJFPVGQATAS6CK9X${index}`),
+              sequenceNumber: 0,
+              name,
+              price: 1_000 + index,
+            }),
+          ),
+        );
+
+        const results = await Promise.all(
+          entries.map(([product, event]) => repository.store(event, product)),
+        );
+
+        for (const [index, [product]] of entries.entries()) {
+          const first = inputs.indexOf(inputs[index]) === index;
+          expect(results[index].isOk()).toBe(first);
+          const found = await repository.findById(product.aggregateId);
+          if (first) {
+            assert(found.isOk());
+            expect(found.value).toStrictEqual(product);
+          } else {
+            expect(found.isErr()).toBe(true);
+          }
+        }
+      }),
+      { seed: 947, numRuns: 20, examples: [[['Banana', 'Apple', 'Banana']]] },
+    );
+  });
+
   it('名前が違えば、どちらの商品も保存する', async () => {
     const repository = ProductRepositoryOnMemory.create();
     const [banana, bananaRegistered] = registerProduct('Banana');

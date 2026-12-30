@@ -6,7 +6,7 @@ import { ProductId } from './product-id.ts';
 import { ProductName } from './product-name.ts';
 
 const validInput = () => ({
-  aggregateId: ProductId.generate(),
+  aggregateId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
   sequenceNumber: 0,
   name: 'Banana',
   price: 1_000,
@@ -24,6 +24,8 @@ describe('Product.safeParse', () => {
 
   it.each([
     ['商品IDが ULID でない', { aggregateId: 'invalid' }, 'aggregateId'],
+    ['商品IDが26文字でも禁止文字 I を含む', { aggregateId: '01ARZ3NDEKTSV4RRFFQ69G5FAI' }, 'aggregateId'],
+    ['sequenceNumber が安全な整数の上限を超える', { sequenceNumber: Number.MAX_SAFE_INTEGER + 1 }, 'sequenceNumber'],
     ['sequenceNumber が負', { sequenceNumber: -1 }, 'sequenceNumber'],
     ['商品名が空', { name: '' }, 'name'],
     ['価格が下限未満', { price: 99 }, 'price'],
