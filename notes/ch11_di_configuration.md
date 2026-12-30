@@ -1,10 +1,16 @@
 依存注入の構成管理
 
-## 読了範囲: （未記入）
+## 読了範囲: 11.1 〜 11.3.3（第11章すべて）
 
-対応コード:
-- （未記入）
-- 確認コードが無い範囲: （未記入）
+対応コード（パスは `code/` から）:
+
+- `archive/di/` の `url.ts`、`logger.ts`、`request.ts`、`print-response.ts`、`injector.ts`、`main.ts`（11.2.1 依存関係の登録と注入）
+- `archive/di/` の `queue-logger.ts`、`dispose-injector.ts`、`dispose-main.ts`（11.2.2 破棄）
+- `src/app/port/secondary/persistence/` の `cart-repository.ts`、`cart-event-store.ts`、`src/adapter/secondary/persistence/memory/in-memory-cart-repository.ts`（11.3.2 の前提。カートのトークンとイベントの保存）
+- `src/entryPoint/secondary/persistence/` の `injector.ts`、`memory/injector.ts`、`rdb/injector.ts`、`src/adapter/secondary/persistence/rdb/database-url.ts`（11.3.2 セカンダリポート。RDB は切り替えの形だけで、実装は第13章）
+- `src/entryPoint/primary/` の `validated-env.ts`、`management/injector.ts`、`management/cli/execute.ts`、`management/cli/register-product.ts`（11.3.3 プライマリポートとエントリーポイント）
+- テスト: 上記の `src/` と同じ場所の `*.test.ts`
+- 確認コードが無い範囲: 導入、11.1、11.3.1（概念の説明）、11.2.3（ライフタイム）
 
 
 
@@ -131,27 +137,12 @@
 
 
 
-11.3.1 全体像
-
 ![商品登録の組み立て：変更前（第10章）と変更後（11.3）](img/di-before-after.png)
 
 
-
-&nbsp;
-
-&nbsp;
-
-&nbsp;
 
 ![変更後の中身：棚に部品を足しながら組み立てる](img/di-injector-layers.png)
 
 
 
-11.3.2 セカンダリポートの構成
-
-
-
-11.3.3 プライマリポートの構成
-
-
-
+&nbsp;
