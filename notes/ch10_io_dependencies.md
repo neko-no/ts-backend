@@ -1,11 +1,18 @@
 入出力の依存関係
 
-## 読了範囲: （未記入）
+## 読了範囲: 10.1 〜 10.3.3（第10章すべて）
 
-対応コード:
+対応コード（パスは `code/src/` から）:
 
-- （未記入）
-- 確認コードが無い範囲: （未記入）
+- `app/domain/product/` の `product.ts`、`product-name.ts`、`product-event.ts`、`product-invariant-violation-error.ts`、`product-name-duplicated-error.ts`、`product-not-found-error.ts`（10.3.3 ドメインモデル）
+- `app/port/primary/management/register-product.ts`（10.3.3 プライマリポート）
+- `app/port/secondary/persistence/` の `product-repository.ts`、`product-event-store.ts`（10.3.3 セカンダリポート。汎用の型は第7〜8章の `repository.ts`、`store-event.ts`）
+- `app/useCase/register-product.ts`（10.3.3 ユースケース）
+- `adapter/primary/management/cli/` の `command-handler.ts`、`register-product-handler.ts`、`register-product-validate-error.ts`（10.3.3 プライマリアダプター）
+- `adapter/secondary/persistence/memory/in-memory-product-repository.ts`（10.3.3 セカンダリアダプター）
+- `entryPoint/primary/management/cli/` の `execute.ts`、`register-product.ts`（10.3.3 エントリーポイント）
+- テスト: 上記と同じ場所の `*.test.ts` と、`app/domain/domain-event-id.test.ts`
+- 確認コードが無い範囲: 10.1、10.2、10.3.1（概念の説明）
 
 
 
