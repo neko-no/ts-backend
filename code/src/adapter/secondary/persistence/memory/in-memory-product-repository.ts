@@ -58,7 +58,7 @@ const ProductRepositoryOnMemory = {
   create: createRepository,
 } as const;
 
-export { ProductRepositoryOnMemory };
+export { createStoreFn, ProductRepositoryOnMemory };
 
 
 

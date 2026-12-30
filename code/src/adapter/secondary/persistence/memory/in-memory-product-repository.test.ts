@@ -7,7 +7,7 @@ import type { ProductEvent } from '../../../../app/domain/product/product-event.
 import { ProductId } from '../../../../app/domain/product/product-id.ts';
 import { ProductName } from '../../../../app/domain/product/product-name.ts';
 import { RegisterProductUseCase } from '../../../../app/useCase/register-product.ts';
-import { ProductRepositoryOnMemory } from './in-memory-product-repository.ts';
+import { createStoreFn, ProductRepositoryOnMemory } from './in-memory-product-repository.ts';
 
 const registerProduct = (name: string) =>
   Product.register(
@@ -134,5 +134,21 @@ describe('RegisterProductUseCase と組み合わせたとき', () => {
     expect(first.value.eventName).toBe('ProductRegistered');
     assert(second.isErr());
     expect(second.error.kind).toBe('ProductNameDuplicatedError');
+  });
+});
+
+describe('createStoreFn', () => {
+  it('登録できたときだけ、イベントを保存する', async () => {
+    const events: ProductEvent[] = [];
+    const store = createStoreFn(events, new Map());
+    const [banana, bananaEvent] = registerProduct('Banana');
+    const [duplicated, duplicatedEvent] = registerProduct('Banana');
+    const [apple, appleEvent] = registerProduct('Apple');
+
+    assert((await store(bananaEvent, banana)).isOk());
+    assert((await store(duplicatedEvent, duplicated)).isErr());
+    assert((await store(appleEvent, apple)).isOk());
+
+    expect(events).toStrictEqual([bananaEvent, appleEvent]);
   });
 });
