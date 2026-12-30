@@ -1,8 +1,10 @@
 import { errAsync, okAsync } from 'neverthrow';
 
 import type { Cart } from '../../../../app/domain/cart/cart.ts';
+import type { CartEvent } from '../../../../app/domain/cart/cart-event.ts';
 import { CartNotFoundError } from '../../../../app/domain/cart/cart-not-found-error.ts';
-import type { DeleteCartById, FindCartById, StoreCart } from '../../../../app/port/secondary/persistence/cart-repository.ts';
+import type { StoreCartEvent } from '../../../../app/port/secondary/persistence/cart-event-store.ts';
+import type { DeleteCartById, FindCartById } from '../../../../app/port/secondary/persistence/cart-repository.ts';
 import type { CustomerId } from '../../../../app/domain/customer/customer-id.ts';
 
 const createFindByIdFn = 
@@ -13,8 +15,9 @@ const createFindByIdFn =
   };
 
 const createStoreFn = 
-  (aggregates: Map<CustomerId, Cart>): StoreCart => 
-  (aggregate: Cart) => {
+  (events: Array<CartEvent>, aggregates: Map<CustomerId, Cart>): StoreCartEvent =>
+  (event, aggregate) => {
+    events.push(event);
     aggregates.set(aggregate.aggregateId, aggregate);
     return okAsync();
   };
@@ -30,10 +33,11 @@ const createDeleteByIdFn =
 const createRepository = (
   initialAggregates: Map<CustomerId, Cart> = new Map<CustomerId, Cart>(),
 ) => {
+  const events: Array<CartEvent> = [];
   const aggregates = new Map(initialAggregates);
   return {
     findById: createFindByIdFn(aggregates),
-    store: createStoreFn(aggregates),
+    store: createStoreFn(events, aggregates),
     deleteById: createDeleteByIdFn(aggregates),
   };
 };

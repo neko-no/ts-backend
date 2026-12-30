@@ -4,8 +4,13 @@ import type { DeleteById, FindById, Store } from './repository.ts';
 
 type FindCartById = FindById<Cart, CartNotFoundError>;
 
+const FindCartById = {
+  token: 'FindCartById'
+} as const;
+
 type StoreCart = Store<Cart>;
 
 type DeleteCartById = DeleteById<Cart>
 
- export type { FindCartById, StoreCart, DeleteCartById };
+export { FindCartById }
+export type {  StoreCart, DeleteCartById };

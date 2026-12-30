@@ -3,16 +3,14 @@ import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
 
 import { RegisterProductHandler } from '../../../../adapter/primary/management/cli/register-product-handler.ts';
-import { ProductRepositoryOnMemory } from '../../../../adapter/secondary/persistence/memory/in-memory-product-repository.ts';
-import { RegisterProductUseCase } from '../../../../app/useCase/register-product.ts';
+import { ValidatedEnv } from '../../validated-env.ts';
+import { ManagementPortInjector } from '../injector.ts';
 import { execute } from './execute.ts';
-
-
-const productRepository = ProductRepositoryOnMemory.create();
-const registerProduct = RegisterProductUseCase.create(productRepository.store);
-const registerProductHandler = RegisterProductHandler.create(registerProduct);
 
 const argv = yargs(hideBin(process.argv)).strict().demandOption('name').demandOption('price').string('name').number('price').parseSync();
 
+const env = ValidatedEnv.parse(process.env);
+const [rootInjector, managementPortInjector] = ManagementPortInjector.create(env);
+const handler = managementPortInjector.injectFunction(RegisterProductHandler.create);
 
-await R.pipe(argv, execute(registerProductHandler));
+await R.pipe(argv, execute(handler, rootInjector));

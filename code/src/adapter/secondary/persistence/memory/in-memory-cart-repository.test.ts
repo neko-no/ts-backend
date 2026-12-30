@@ -17,17 +17,24 @@ const createCart = (customerId: CustomerId): Cart =>
     ],
   });
 
+const addItem = (customerId: CustomerId) => {
+  const result = Cart.addCartItem(
+    CartItem.createSingleQuantity(ProductId.generate(), Price.parse(1_000)),
+  )(createCart(customerId));
+  assert(result.isOk());
+  return result.value;
+};
 
 describe('InMemoryCartRepository', () => {
   it('保存したカートを、IDごとに取得できる', async () => {
     const repository = CartRepository.create();
     const customerId = CustomerId.generate();
-    const cart = createCart(customerId);
+    const [cart, event] = addItem(customerId);
     const otherCustomerId = CustomerId.generate();
-    const otherCart = createCart(otherCustomerId);
+    const [otherCart, otherEvent] = addItem(otherCustomerId);
 
-    await repository.store(cart);
-    await repository.store(otherCart);
+    await repository.store(event, cart);
+    await repository.store(otherEvent, otherCart);
 
     const foundCart = await repository.findById(customerId);
     const foundOtherCart = await repository.findById(otherCustomerId);

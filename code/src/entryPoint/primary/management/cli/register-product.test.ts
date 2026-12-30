@@ -6,7 +6,7 @@ const run = (...args: string[]) => {
   const script = fileURLToPath(new URL('./register-product.ts', import.meta.url));
   return spawnSync(process.execPath, ['--import', 'tsx', script, ...args], {
     encoding: 'utf8',
-    env: { ...process.env, FORCE_COLOR: '0' },
+    env: { ...process.env, DATABASE_URL: undefined, FORCE_COLOR: '0' },
   });
 };
 

@@ -175,6 +175,9 @@ importers:
       remeda:
         specifier: ^2.58.0
         version: 2.58.0
+      typed-inject:
+        specifier: ^5.0.0
+        version: 5.0.0
       ulidx:
         specifier: ^2.4.1
         version: 2.4.1
@@ -886,6 +889,10 @@ packages:
     engines: {node: '>=18.0.0'}
     hasBin: true
 
+  typed-inject@5.0.0:
+    resolution: {integrity: sha512-0Ql2ORqBORLMdAW89TQKZsb1PQkFGImFfVmncXWe7a+AA3+7dh7Se9exxZowH4kbnlvKEFkMxUYdHUpjYWFJaA==}
+    engines: {node: '>=18'}
+
   typescript@7.0.2:
     resolution: {integrity: sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA==}
     engines: {node: '>=16.20.0'}
@@ -1481,6 +1488,8 @@ snapshots:
       esbuild: 0.28.2
     optionalDependencies:
       fsevents: 2.3.3
+
+  typed-inject@5.0.0: {}
 
   typescript@7.0.2:
     optionalDependencies:
