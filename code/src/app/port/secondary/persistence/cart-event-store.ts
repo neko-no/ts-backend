@@ -5,4 +5,8 @@ import type { StoreEvent } from './store-event.ts';
 // 8.5 イベントストアの設計: StoreCartEvent
 type StoreCartEvent<DE extends CartEvent = CartEvent> = StoreEvent<Cart, DE>;
 
-export type { StoreCartEvent };
+const StoreCartEvent = {
+  token: 'StoreCartEvent'
+}as const;
+
+export { StoreCartEvent };
