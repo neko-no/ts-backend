@@ -1,14 +1,27 @@
-// 11.2.1 注入してもらう側: Request と Logger を使う
 import { Logger } from './logger.ts';
 import { Request } from './request.ts';
 
-// TODO: PrintResponse 型（開始と終了の飾り文字を受け取り、Promise<void> を返す関数）
+type PrintResponse = (
+  startDecoration: string,
+  endDecoration: string,
+) => Promise<void>;
 
-// TODO: create（request、logger の順に受け取り、PrintResponse を返す）
-//       中身: リクエストする → 本文を text() で取り出す → 開始の飾り、本文、終了の飾りの順にログへ出す
+const create = 
+  (request: Request, logger: Logger): PrintResponse =>
+  async (startDecoration, endDecoration) => {
+    const response = await request();
+    const result = await response.text();
 
-// TODO: create.inject（create の引数と同じ順番で名札を並べる）
+    logger.log(startDecoration);
+    logger.log(result);
+    logger.log(endDecoration);
+  };
 
-// TODO: PrintResponse オブジェクト（token と create を持つ）
+create.inject = [Request.token, Logger.token] as const;
 
-// TODO: export
+const PrintResponse = {
+  token: 'PrintResponse',
+  create
+} as const; 
+
+export { PrintResponse };
