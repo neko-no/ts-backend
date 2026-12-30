@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DI コンテナは「名札」で部品を渡す（11.2.1 の予習）</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', 'Noto Sans JP', 'Hiragino Sans', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif JP', 'Hiragino Mincho ProN', serif;
+      --font-mono:     'Geist Mono', 'Noto Sans JP', 'Hiragino Sans', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 528" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="di-token-lookup-t di-token-lookup-s">
+  <title id="di-token-lookup-t">DI コンテナは「名札」で部品を渡す（11.2.1 の予習）</title>
+  <desc id="di-token-lookup-s">部品をトークンで登録し、create.inject に書いたトークンと同じ部品をインジェクタが渡す流れを示す図。</desc>
+  <defs>
+    <marker id="di-token-lookup-d" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+    <marker id="di-token-lookup-a" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#f5f5f5"/>
+  <text x="14" y="32" fill="#2d3142" font-size="16" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">DI コンテナは「名札」で部品を渡す（11.2.1 の予習）</text>
+  <text x="14" y="52" fill="#4f5d75" font-size="11" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">トークン＝名札。TypeScript の型は実行時に消えるので、部品を探すための文字列が要る。</text>
+  <rect x="14" y="74" width="276" height="300" rx="6" fill="rgba(45,49,66,0.04)" stroke="#2d3142" stroke-width="1.2"/>
+  <text x="30" y="100" fill="#2d3142" font-size="14" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">① 登録する</text>
+  <text x="30" y="120" fill="#4f5d75" font-size="11" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">部品に名札を付けて、預ける</text>
+  <rect x="30" y="138" width="244" height="84" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+  <text x="44" y="160" fill="#2d3142" font-size="11" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">値を預ける</text>
+  <text x="44" y="180" fill="#4f5d75" font-size="10" font-weight="500" text-anchor="start" font-family="'Geist Mono','Noto Sans JP','Hiragino Sans',monospace">provideValue(</text>
+  <text x="44" y="195" fill="#4f5d75" font-size="10" font-weight="500" text-anchor="start" font-family="'Geist Mono','Noto Sans JP','Hiragino Sans',monospace">  Url.token, 'https://…')</text>
+  <text x="44" y="212" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">できあがった値をそのまま</text>
+  <rect x="30" y="238" width="244" height="84" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+  <text x="44" y="260" fill="#2d3142" font-size="11" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">作り方を預ける</text>
+  <text x="44" y="280" fill="#4f5d75" font-size="10" font-weight="500" text-anchor="start" font-family="'Geist Mono','Noto Sans JP','Hiragino Sans',monospace">provideFactory(</text>
+  <text x="44" y="295" fill="#4f5d75" font-size="10" font-weight="500" text-anchor="start" font-family="'Geist Mono','Noto Sans JP','Hiragino Sans',monospace">  Request.token, Request.create)</text>
+  <text x="44" y="312" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">必要になったときに作ってもらう</text>
+  <text x="30" y="350" fill="#2d3142" font-size="11" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">書く場所：Composition Root だけ</text>
+  <rect x="342" y="74" width="276" height="300" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.4"/>
+  <text x="358" y="100" fill="#bf4520" font-size="14" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">インジェクタ（DI コンテナ）</text>
+  <text x="358" y="120" fill="#4f5d75" font-size="11" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">名札の付いた棚</text>
+  <rect x="358" y="138" width="244" height="84" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+  <text x="372" y="162" fill="#bf4520" font-size="12" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">名札 'Url'</text>
+  <text x="372" y="184" fill="#4f5d75" font-size="11" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">中身：URL の文字列</text>
+  <rect x="358" y="238" width="244" height="84" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+  <text x="372" y="262" fill="#bf4520" font-size="12" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">名札 'Request'</text>
+  <text x="372" y="284" fill="#4f5d75" font-size="11" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">中身：Request の作り方</text>
+  <text x="372" y="302" fill="#4f5d75" font-size="11" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">作るには 'Url' が要る</text>
+  <text x="358" y="350" fill="#bf4520" font-size="11" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">② 名札が同じ部品を探して渡す</text>
+  <rect x="670" y="74" width="276" height="300" rx="6" fill="rgba(45,49,66,0.04)" stroke="#2d3142" stroke-width="1.2"/>
+  <text x="686" y="100" fill="#2d3142" font-size="14" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">③ 受け取る</text>
+  <text x="686" y="120" fill="#4f5d75" font-size="11" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">欲しい部品の名札を書いておく</text>
+  <rect x="686" y="138" width="244" height="184" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+  <text x="700" y="162" fill="#2d3142" font-size="11" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">Request の create 関数</text>
+  <text x="700" y="188" fill="#2d3142" font-size="10" font-weight="500" text-anchor="start" font-family="'Geist Mono','Noto Sans JP','Hiragino Sans',monospace">create = (url) =&gt; …</text>
+  <text x="700" y="206" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">引数で受け取るだけ</text>
+  <text x="700" y="238" fill="#bf4520" font-size="10" font-weight="600" text-anchor="start" font-family="'Geist Mono','Noto Sans JP','Hiragino Sans',monospace">create.inject = [Url.token]</text>
+  <text x="700" y="256" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">「1番目の引数には、名札 'Url' の</text>
+  <text x="700" y="271" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">部品をください」という注文票</text>
+  <text x="700" y="302" fill="#2d3142" font-size="11" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">棚の存在は知らない</text>
+  <text x="686" y="350" fill="#2d3142" font-size="11" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">typed-inject を import しない</text>
+  <path d="M 274 180 H 358" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#di-token-lookup-d)"/>
+  <path d="M 274 280 H 358" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#di-token-lookup-d)"/>
+  <path d="M 686 235 H 644 V 198 H 602" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#di-token-lookup-d)"/>
+  <path d="M 602 160 H 686" fill="none" stroke="#bf4520" stroke-width="1.5" marker-end="url(#di-token-lookup-a)"/>
+  <rect x="14" y="394" width="932" height="70" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+  <text x="30" y="418" fill="#2d3142" font-size="12" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">間違えると、実行する前にコンパイルエラーになる</text>
+  <text x="30" y="442" fill="#4f5d75" font-size="11" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">・名札の部品が登録されていない</text>
+  <text x="270" y="442" fill="#4f5d75" font-size="11" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">・inject の順番が、引数の順番と合わない（型が違うとき）</text>
+  <line x1="14" y1="484" x2="946" y2="484" stroke="rgba(45,49,66,0.16)" stroke-width="0.8"/>
+  <text x="14" y="510" fill="#4f5d75" font-size="10" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">凡例</text>
+  <path d="M 48 506 H 80" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#di-token-lookup-d)"/>
+  <text x="88" y="510" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">登録する</text>
+  <path d="M 160 506 H 192" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#di-token-lookup-d)"/>
+  <text x="200" y="510" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">名札で注文する</text>
+  <path d="M 300 506 H 332" fill="none" stroke="#bf4520" stroke-width="1.5" marker-end="url(#di-token-lookup-a)"/>
+  <text x="340" y="510" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">部品を渡す（注入）</text>
+  <text x="946" y="510" fill="#2d3142" font-size="10" font-weight="600" text-anchor="end" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">app/useCase/register-product.ts にも、すでに create.inject の行がある</text>
+</svg>
+    </div>
+  </div>
+</body>
+</html>
