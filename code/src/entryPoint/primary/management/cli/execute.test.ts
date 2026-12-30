@@ -30,11 +30,14 @@ describe('コマンドの実行', () => {
     const childInjector = rootInjector.provideFactory('resource', () => ({ dispose }));
     childInjector.resolve('resource');
 
+    // execute は例外を外に漏らさないので、ハンドラーの中では記録だけして、判定は外で行う
+    let disposedBeforeRun: boolean | undefined;
     await execute(async () => {
-      expect(dispose).not.toHaveBeenCalled();
+      disposedBeforeRun = dispose.mock.calls.length > 0;
       await run();
     }, rootInjector)({});
 
+    expect(disposedBeforeRun).toBe(false);
     expect(dispose).toHaveBeenCalledOnce();
   });
 });
