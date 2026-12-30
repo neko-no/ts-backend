@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>商品のドメインモデル：Product を中心にした全体像</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', 'Noto Sans JP', 'Hiragino Sans', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif JP', 'Hiragino Mincho ProN', serif;
+      --font-mono:     'Geist Mono', 'Noto Sans JP', 'Hiragino Sans', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Model · Product · ch10 10.3.3</p>
+    <h1>商品のドメインモデル：Product を中心にした全体像</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 608" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="product-model-title product-model-desc">
+        <title id="product-model-title">商品のドメインモデル：Product を中心にした全体像</title>
+        <desc id="product-model-desc">集約 Product が ProductId、ProductName、Price を属性に持ち、register で ProductRegistered を生成し、検証に失敗すると ProductInvariantViolationError を返す。重複と未検出のエラーはリポジトリが返す。</desc>
+        <defs><marker id="product-model-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker><marker id="product-model-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker></defs>
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+        <line x1="344" y1="142" x2="256" y2="142" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#product-model-arrow)"/>
+        <line x1="344" y1="250" x2="256" y2="250" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#product-model-arrow)"/>
+        <line x1="344" y1="358" x2="256" y2="358" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#product-model-arrow)"/>
+        <line x1="616" y1="164" x2="704" y2="164" stroke="#bf4520" stroke-width="1.2" marker-end="url(#product-model-arrow-accent)"/>
+        <line x1="616" y1="352" x2="704" y2="352" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#product-model-arrow)"/>
+        <rect x="622" y="139" width="76" height="15" fill="#f5f5f5"/>
+        <text x="660" y="150" fill="#bf4520" font-size="10" font-weight="600" text-anchor="middle" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">register</text>
+        <rect x="622" y="327" width="76" height="15" fill="#f5f5f5"/>
+        <text x="660" y="338" fill="#4f5d75" font-size="10" font-weight="600" text-anchor="middle" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">検証に失敗</text>
+        <text x="40" y="80" fill="#4f5d75" font-size="10" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">値オブジェクト（商品の属性）</text>
+        <text x="344" y="80" fill="#4f5d75" font-size="10" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">集約</text>
+        <text x="704" y="80" fill="#4f5d75" font-size="10" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">ドメインイベント</text>
+        <text x="704" y="284" fill="#4f5d75" font-size="10" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">業務エラー（商品の生成時）</text>
+        <rect x="40" y="100" width="216" height="84" rx="6" fill="#f5f5f5"/>
+        <rect x="40" y="100" width="216" height="84" rx="6" fill="rgba(45,49,66,0.04)" stroke="#2d3142" stroke-width="1"/>
+        <text x="56" y="126" fill="#2d3142" font-size="12" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">ProductId</text>
+        <text x="56" y="148" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">条件: ULID</text>
+        <text x="56" y="167" fill="#4f5d75" font-size="9" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">generate / equals</text>
+        <rect x="40" y="208" width="216" height="84" rx="6" fill="#f5f5f5"/>
+        <rect x="40" y="208" width="216" height="84" rx="6" fill="rgba(45,49,66,0.04)" stroke="#2d3142" stroke-width="1"/>
+        <text x="56" y="234" fill="#2d3142" font-size="12" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">ProductName</text>
+        <text x="56" y="256" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">条件: 1〜100文字</text>
+        <text x="56" y="275" fill="#4f5d75" font-size="9" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">equals（重複の判定に使う）</text>
+        <rect x="40" y="316" width="216" height="84" rx="6" fill="#f5f5f5"/>
+        <rect x="40" y="316" width="216" height="84" rx="6" fill="rgba(45,49,66,0.04)" stroke="#2d3142" stroke-width="1"/>
+        <text x="56" y="342" fill="#2d3142" font-size="12" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">Price</text>
+        <text x="56" y="364" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">条件: 100〜10,000 の整数</text>
+        <text x="56" y="383" fill="#4f5d75" font-size="9" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">parse</text>
+        <rect x="344" y="100" width="272" height="300" rx="6" fill="#f5f5f5"/>
+        <rect x="344" y="100" width="272" height="300" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+        <text x="480" y="128" fill="#2d3142" font-size="14" font-weight="600" text-anchor="middle" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">Product（商品）</text>
+        <line x1="344" y1="144" x2="616" y2="144" stroke="rgba(45,49,66,0.16)" stroke-width="0.8"/>
+        <text x="360" y="166" fill="#2d3142" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist Mono','Noto Sans JP',monospace">aggregateId: ProductId</text>
+        <text x="360" y="186" fill="#2d3142" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist Mono','Noto Sans JP',monospace">sequenceNumber: 0 以上の整数</text>
+        <text x="360" y="206" fill="#2d3142" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist Mono','Noto Sans JP',monospace">name: ProductName</text>
+        <text x="360" y="226" fill="#2d3142" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist Mono','Noto Sans JP',monospace">price: Price</text>
+        <line x1="344" y1="240" x2="616" y2="240" stroke="rgba(45,49,66,0.16)" stroke-width="0.8"/>
+        <text x="360" y="264" fill="#2d3142" font-size="10" font-weight="600" text-anchor="start" font-family="'Geist Mono','Noto Sans JP',monospace">parse</text>
+        <text x="360" y="278" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">検証。違反は例外</text>
+        <text x="360" y="298" fill="#2d3142" font-size="10" font-weight="600" text-anchor="start" font-family="'Geist Mono','Noto Sans JP',monospace">safeParse</text>
+        <text x="360" y="312" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">検証。違反は Err で返す</text>
+        <text x="360" y="332" fill="#2d3142" font-size="10" font-weight="600" text-anchor="start" font-family="'Geist Mono','Noto Sans JP',monospace">generate</text>
+        <text x="360" y="346" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">新しい商品を作る（番号 0）</text>
+        <text x="360" y="366" fill="#2d3142" font-size="10" font-weight="600" text-anchor="start" font-family="'Geist Mono','Noto Sans JP',monospace">register</text>
+        <text x="360" y="380" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">番号を 1 進め、イベントを作る</text>
+        <rect x="704" y="100" width="216" height="144" rx="6" fill="#f5f5f5"/>
+        <rect x="704" y="100" width="216" height="144" rx="6" fill="rgba(45,49,66,0.04)" stroke="#2d3142" stroke-width="1"/>
+        <text x="720" y="126" fill="#2d3142" font-size="12" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">ProductRegistered</text>
+        <text x="720" y="144" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">「商品を登録した」という事実</text>
+        <line x1="704" y1="156" x2="920" y2="156" stroke="rgba(45,49,66,0.16)" stroke-width="0.8"/>
+        <text x="720" y="178" fill="#2d3142" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist Mono','Noto Sans JP',monospace">aggregateId: 商品ID</text>
+        <text x="720" y="198" fill="#2d3142" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist Mono','Noto Sans JP',monospace">sequenceNumber: 1</text>
+        <text x="720" y="218" fill="#2d3142" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist Mono','Noto Sans JP',monospace">payload: { product }</text>
+        <rect x="704" y="304" width="216" height="96" rx="6" fill="#f5f5f5"/>
+        <rect x="704" y="304" width="216" height="96" rx="6" fill="rgba(79,93,117,0.10)" stroke="#4f5d75" stroke-width="1"/>
+        <text x="720" y="330" fill="#2d3142" font-size="12" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">ProductInvariant</text>
+        <text x="720" y="346" fill="#2d3142" font-size="12" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">ViolationError</text>
+        <text x="720" y="368" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">不変条件の違反（ZodError を持つ）</text>
+        <text x="720" y="385" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">safeParse / generate が返す</text>
+        <text x="40" y="440" fill="#4f5d75" font-size="10" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">業務エラー（ここで定義し、リポジトリが返す）</text>
+        <rect x="40" y="456" width="428" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="40" y="456" width="428" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#4f5d75" stroke-width="1"/>
+        <text x="56" y="482" fill="#2d3142" font-size="12" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">ProductNameDuplicatedError</text>
+        <text x="56" y="502" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">同じ名前の商品がすでにある（保存するとき）</text>
+        <rect x="492" y="456" width="428" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="492" y="456" width="428" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#4f5d75" stroke-width="1"/>
+        <text x="508" y="482" fill="#2d3142" font-size="12" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">ProductNotFoundError</text>
+        <text x="508" y="502" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">指定したIDの商品がない（取得するとき）</text>
+        <line x1="40" y1="552" x2="920" y2="552" stroke="rgba(45,49,66,0.16)" stroke-width="0.8"/>
+        <text x="40" y="580" fill="#4f5d75" font-size="8" font-weight="400" text-anchor="start" font-family="'Geist Mono','Noto Sans JP',monospace">LEGEND</text>
+        <rect x="116" y="570" width="28" height="14" rx="3" fill="rgba(191,69,32,0.08)" stroke="#bf4520"/>
+        <text x="152" y="581" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">集約</text>
+        <rect x="208" y="570" width="28" height="14" rx="3" fill="rgba(45,49,66,0.04)" stroke="#2d3142"/>
+        <text x="244" y="581" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">値オブジェクト・イベント</text>
+        <rect x="384" y="570" width="28" height="14" rx="3" fill="rgba(79,93,117,0.10)" stroke="#4f5d75"/>
+        <text x="420" y="581" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">業務エラー</text>
+        <line x1="504" y1="577" x2="540" y2="577" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#product-model-arrow)"/>
+        <text x="548" y="581" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">属性として持つ</text>
+        <line x1="648" y1="577" x2="684" y2="577" stroke="#bf4520" stroke-width="1.2" marker-end="url(#product-model-arrow-accent)"/>
+        <text x="692" y="581" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">生成する</text>
+        <line x1="764" y1="577" x2="800" y2="577" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#product-model-arrow)"/>
+        <text x="808" y="581" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">失敗のとき</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
