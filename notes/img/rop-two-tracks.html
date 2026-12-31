@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ROP：成功とエラーの2本の線路で処理をつなぐ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', 'Noto Sans JP', 'Hiragino Sans', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif JP', 'Hiragino Mincho ProN', serif;
+      --font-mono:     'Geist Mono', 'Noto Sans JP', 'Hiragino Sans', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Flow · ROP · ch12 12.2</p>
+    <h1>ROP：成功とエラーの2本の線路で処理をつなぐ</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 432" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="rop-title rop-desc">
+<title id="rop-title">ROP：成功とエラーの2本の線路で処理をつなぐ</title>
+<desc id="rop-desc">成功の線路には andThen と map、エラーの線路には mapErr と orElse がある。andThen は Err を返すとエラーの線路へ切り替わり、orElse は Ok を返すと成功の線路へ戻る。unwrapOr は線路から値を取り出す。</desc>
+<defs><marker id="rop-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker><marker id="rop-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker></defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<text x="40" y="72" fill="#2d3142" font-size="11" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">基本フロー（成功の線路）</text>
+<text x="40" y="356" fill="#2d3142" font-size="11" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">代替フロー（エラーの線路）</text>
+<line x1="120" y1="132" x2="160" y2="132" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#rop-arrow)"/>
+<line x1="270" y1="132" x2="310" y2="132" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#rop-arrow)"/>
+<line x1="420" y1="132" x2="760" y2="132" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#rop-arrow)"/>
+<line x1="120" y1="292" x2="460" y2="292" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#rop-arrow)"/>
+<line x1="570" y1="292" x2="610" y2="292" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#rop-arrow)"/>
+<line x1="720" y1="292" x2="760" y2="292" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#rop-arrow)"/>
+<line x1="215" y1="164" x2="215" y2="291" stroke="#bf4520" stroke-width="1.6" marker-end="url(#rop-arrow-accent)"/>
+<line x1="665" y1="260" x2="665" y2="133" stroke="#bf4520" stroke-width="1.6" marker-end="url(#rop-arrow-accent)"/>
+<text x="225" y="216" fill="#bf4520" font-size="10" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">Err を返すと</text>
+<text x="225" y="232" fill="#bf4520" font-size="10" font-weight="600" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">エラーの線路へ切り替わる</text>
+<text x="655" y="206" fill="#bf4520" font-size="10" font-weight="600" text-anchor="end" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">Ok を返すと</text>
+<text x="655" y="222" fill="#bf4520" font-size="10" font-weight="600" text-anchor="end" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">成功の線路へ戻る</text>
+<rect x="40" y="100" width="80" height="64" rx="6" fill="#f5f5f5"/><rect x="40" y="100" width="80" height="64" rx="6" fill="rgba(45,49,66,0.04)" stroke="#2d3142"/>
+<text x="80.0" y="128.0" fill="#2d3142" font-size="12" font-weight="600" text-anchor="middle" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">Ok(T)</text>
+<text x="80.0" y="146.0" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="middle" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">成功値</text>
+<rect x="40" y="260" width="80" height="64" rx="6" fill="#f5f5f5"/><rect x="40" y="260" width="80" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#4f5d75"/>
+<text x="80.0" y="288.0" fill="#2d3142" font-size="12" font-weight="600" text-anchor="middle" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">Err(E)</text>
+<text x="80.0" y="306.0" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="middle" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">エラー値</text>
+<rect x="160" y="100" width="110" height="64" rx="6" fill="#f5f5f5"/><rect x="160" y="100" width="110" height="64" rx="6" fill="rgba(45,49,66,0.04)" stroke="#2d3142"/>
+<text x="215.0" y="128.0" fill="#2d3142" font-size="12" font-weight="600" text-anchor="middle" font-family="'Geist Mono','Noto Sans JP',monospace">andThen</text>
+<text x="215.0" y="146.0" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="middle" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">Result を返す処理</text>
+<rect x="310" y="100" width="110" height="64" rx="6" fill="#f5f5f5"/><rect x="310" y="100" width="110" height="64" rx="6" fill="rgba(45,49,66,0.04)" stroke="#2d3142"/>
+<text x="365.0" y="128.0" fill="#2d3142" font-size="12" font-weight="600" text-anchor="middle" font-family="'Geist Mono','Noto Sans JP',monospace">map</text>
+<text x="365.0" y="146.0" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="middle" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">成功値を変換</text>
+<rect x="460" y="260" width="110" height="64" rx="6" fill="#f5f5f5"/><rect x="460" y="260" width="110" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#4f5d75"/>
+<text x="515.0" y="288.0" fill="#2d3142" font-size="12" font-weight="600" text-anchor="middle" font-family="'Geist Mono','Noto Sans JP',monospace">mapErr</text>
+<text x="515.0" y="306.0" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="middle" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">エラー値を変換</text>
+<rect x="610" y="260" width="110" height="64" rx="6" fill="#f5f5f5"/><rect x="610" y="260" width="110" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#4f5d75"/>
+<text x="665.0" y="288.0" fill="#2d3142" font-size="12" font-weight="600" text-anchor="middle" font-family="'Geist Mono','Noto Sans JP',monospace">orElse</text>
+<text x="665.0" y="306.0" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="middle" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">Result を返す処理</text>
+<rect x="760" y="100" width="100" height="224" rx="6" fill="#f5f5f5"/><rect x="760" y="100" width="100" height="224" rx="6" fill="rgba(45,49,66,0.04)" stroke="#2d3142"/>
+<text x="810.0" y="200.0" fill="#2d3142" font-size="12" font-weight="600" text-anchor="middle" font-family="'Geist Mono','Noto Sans JP',monospace">unwrapOr</text>
+<text x="810.0" y="218.0" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="middle" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">Ok → 成功値</text>
+<text x="810.0" y="234.0" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="middle" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">Err → 既定値</text>
+<line x1="860" y1="212" x2="892" y2="212" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#rop-arrow)"/>
+<text x="908" y="216" fill="#2d3142" font-size="12" font-weight="600" text-anchor="middle" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">値</text>
+<text x="890" y="240" fill="#4f5d75" font-size="9" font-weight="400" text-anchor="middle" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">線路の外へ</text>
+<line x1="40" y1="384" x2="920" y2="384" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="40" y="412" fill="#4f5d75" font-size="8" font-weight="400" text-anchor="start" font-family="'Geist Mono','Noto Sans JP',monospace">LEGEND</text>
+<line x1="116" y1="409" x2="152" y2="409" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#rop-arrow)"/>
+<text x="160" y="413" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">同じ線路を進む（反対側の線路の処理は呼ばれない）</text>
+<line x1="450" y1="409" x2="486" y2="409" stroke="#bf4520" stroke-width="1.6" marker-end="url(#rop-arrow-accent)"/>
+<text x="494" y="413" fill="#4f5d75" font-size="10" font-weight="400" text-anchor="start" font-family="'Geist','Noto Sans JP','Hiragino Sans',sans-serif">線路が切り替わる</text>
+</svg>
+    </div>
+  </div>
+</body>
+</html>
