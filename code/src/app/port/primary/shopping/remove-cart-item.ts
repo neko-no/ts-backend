@@ -11,3 +11,5 @@ type RemoveCartItem = (
   customerId: CustomerId,
   productId: ProductId,
 ) => ResultAsync<CartItemRemoved, CartNotFoundError | CartItemNotFoundError>;
+
+export type { RemoveCartItem };
