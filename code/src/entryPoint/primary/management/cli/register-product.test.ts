@@ -27,4 +27,12 @@ describe('商品登録コマンド', () => {
     expect(result.stderr).toContain('price');
     expect(result.stdout).toBe('');
   });
+
+  it('商品名を省略すると引数エラーで終了する', () => {
+    const result = run('--price', '123');
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('name');
+    expect(result.stdout).toBe('');
+  });
 });

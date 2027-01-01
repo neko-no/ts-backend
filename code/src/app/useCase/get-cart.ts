@@ -1,16 +1,15 @@
 import { Cart } from '../domain/cart/cart.ts';
-import type { FindCartById } from '../port/secondary/persistence/cart-repository.ts';
-import type { CustomerId } from '../domain/customer/customer-id.ts';
-
-type GetCart = (customerId: CustomerId) => Promise<Cart>;
+import type { GetCart } from '../port/primary/shopping/get-cart.ts';
+import { FindCartById } from '../port/secondary/persistence/cart-repository.ts';
 
 const create = 
   (findCartById: FindCartById): GetCart => 
   (customerId) => findCartById(customerId).unwrapOr(Cart.init(customerId));
 
+create.inject = [FindCartById.token] as const;
 
-const GetCart = {
+const GetCartUseCase = {
   create
 } as const;
 
-export { GetCart };
+export { GetCartUseCase };
