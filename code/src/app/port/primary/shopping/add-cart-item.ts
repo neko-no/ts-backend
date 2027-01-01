@@ -19,4 +19,8 @@ type AddCartItem = (
   | CartInvariantViolationError
 >;
 
-export type { AddCartItem };
+const AddCartItem = {
+  token: 'AddCartItem',
+} as const;
+
+export { AddCartItem };

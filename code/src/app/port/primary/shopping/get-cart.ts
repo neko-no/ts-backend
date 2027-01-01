@@ -3,4 +3,8 @@ import type { CustomerId } from '../../../domain/customer/customer-id.ts';
 
 type GetCart =  (customerId: CustomerId) => Promise<Cart>;
 
-export type { GetCart };
+const GetCart = {
+  token: 'GetCart',
+} as const;
+
+export { GetCart };

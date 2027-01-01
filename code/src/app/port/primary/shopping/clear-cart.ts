@@ -8,4 +8,8 @@ type ClearCart = (
   customerId: CustomerId,
 ) => ResultAsync<CartCleared, CartNotFoundError>;
 
+const ClearCart = {
+  token: 'ClearCart',
+} as const;
+
 export { ClearCart };

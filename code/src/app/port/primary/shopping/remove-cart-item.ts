@@ -12,4 +12,8 @@ type RemoveCartItem = (
   productId: ProductId,
 ) => ResultAsync<CartItemRemoved, CartNotFoundError | CartItemNotFoundError>;
 
-export type { RemoveCartItem };
+const RemoveCartItem = {
+  token: 'RemoveCartItem',
+} as const;
+
+export { RemoveCartItem };
