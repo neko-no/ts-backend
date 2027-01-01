@@ -153,6 +153,8 @@ describe('Cart の上限', () => {
   it('総額は 100,000 まで', () => {
     expect(() => createCart([createItem(10, 10_000)])).not.toThrow();
     expect(() => createCart([createItem(10, 10_000), createItem(1, 100)])).toThrow('総額');
+    // 1円だけ超える組み合わせ（99,900 + 101）
+    expect(() => createCart([createItem(10, 9_990), createItem(1, 101)])).toThrow('総額');
   });
 
   it('新しい商品の追加で項目数の上限を超えると、CartInvariantViolationError の err になる', () => {
